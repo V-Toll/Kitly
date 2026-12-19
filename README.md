@@ -27,10 +27,11 @@
 - 🧩 **Automatic grouping** – individual parts (`Kit_body_…`, `Kit_shorts_…`, `Kit_socks_…`, sleeves) are parsed into team, season and kit set and neatly combined.
 - 👕 **Composited kit figure** – the parts are assembled into a complete kit, just like in the Wikipedia infobox.
 - 📋 **Infobox code at the click of a button** – copies the ready-to-use Wikipedia infobox block per season (home = 1, away = 2, third = 3 …), including automatically detected kit colours.
+- 💾 **Export & import** – save your ticks and filter choices as a JSON file and read them back on another browser or after clearing browser data; importing merges, it never replaces.
 - ✅ **Check off & remember** – completed teams, kit sets or individual files can be hidden; the state is stored locally, per season and kit set. A ticked kit set reappears when it gains a new part, a ticked file reappears when a new version is uploaded.
 - 🌐 **Bilingual** (English / German) and with **light/dark mode** including an automatic option.
 - 🔔 **Optional notification** – get a desktop notification when a refresh finishes (with a permission-free tab-title flash as a fallback that works even for local files).
-- 🔒 **Privacy-friendly** – runs locally in your browser; data comes exclusively from Wikimedia Commons (the optional PetScan source additionally uses a small CORS proxy).
+- 🔒 **Privacy-friendly** – runs locally in your browser; data comes exclusively from Wikimedia Commons and, for the optional PetScan source, from PetScan on Toolforge.
 - 🛰️ **Three data sources** – *Commons search* (live, the default), *PetScan* (category crawl) or *both at once*, merged by filename. Switchable in the filter panel.
 - ⏱️ **Since last visit** – one click sets the date back to your last retrieval, so you never have to remember when you last looked.
 
@@ -39,7 +40,7 @@
 ## 🚀 Usage
 
 1. Download [`Kitly.html`](https://github.com/V-Toll/Kitly/releases/latest) and open the file in the browser of your choice.
-2. Under **📥 Data retrieval**, pick the **Data source** (Commons search by default) and set the **Date (after)** – Kitly shows kit files uploaded *on or after* that day (default: yesterday).
+2. Under **📥 Data retrieval**, pick the **Data source** (Commons search by default) and set the **Date (after)** – Kitly shows kit files uploaded *on or after* that day, counted from midnight local time (default: yesterday).
 3. Click **🔄 Refresh**. The new kits appear grouped by team and season. While it runs, a progress bar shows the current step and an estimated time left; **Cancel** stops the retrieval and leaves the current list untouched.
 4. Click **📋 Infobox code** for a season, paste the code into the Wikipedia article – and give it a quick check before saving. ✅
 
@@ -53,7 +54,7 @@
 
 - **Data source** – *Commons search (live)* queries the MediaWiki API directly and always reflects the current state of Commons; *PetScan (categories)* crawls the kit categories and catches files the title search misses, but runs on a database replica that can lag by several days; *Both* runs the two in sequence and merges them by filename.
 - **Date (after)** – lower bound for the actual upload date. The **⏱️ Since last visit** button appears underneath once you have run a retrieval before, and jumps the date back to that day.
-- **Limit** – maximum number of results (default 1000, up to 10000 for wide time ranges).
+- **Limit** – maximum number of results (default 1000, up to 10000 for wide time ranges). With the Commons search each of the five title searches may run up to the limit; the list is then trimmed to the newest files.
 - **Season** – restrict to a specific season.
 - **Kit type** – home / away / third / goalkeeper …
 - **Kit parts only** – hide non-kit files (on by default).
@@ -80,15 +81,15 @@ PetScan returns files based on the page timestamp – so old kits show up even w
 
 ---
 
-## 🌐 Data source & CORS proxy
+## 🌐 Data sources
 
 Kitly offers three sources, switchable under **📥 Data retrieval**:
 
 - **Commons search (live)** – the default. Kitly runs five title searches (`Kit body`, `Kit shorts`, `Kit socks`, `Kit left arm`, `Kit right arm`) against the Commons search API, newest first, and stops a stream once a page contains no creations within the selected period. It then walks the kit categories live via `list=categorymembers` (newest first, bounded by the chosen date) to pick up files whose name breaks the scheme. It reflects the live state of Commons, but finds *new versions* of older files only incidentally.
-- **PetScan (categories)** – the original behaviour: a category crawl via [PetScan](https://petscan.wmcloud.org/). It covers the categories completely, including edits to existing files, but runs on a Toolforge database replica that can lag behind Commons by several days. When the newest result is two or more days old, Kitly says so above the results.
+- **PetScan (categories)** – the original behaviour: a category crawl via [PetScan](https://petscan.toolforge.org/). It covers the categories completely, including edits to existing files, but runs on a Toolforge database replica that can lag behind Commons by several days. When the newest result is two or more days old, Kitly says so above the results.
 - **Both** – runs the Commons source first, then PetScan, and merges the results by filename. Slower, and only as current as PetScan allows for the part that comes from there; if PetScan fails, the Commons result is shown anyway with a note.
 
-Thumbnails, original URLs and upload timestamps always come directly from the Commons MediaWiki API (`origin=*`), in batches of 50 with retry and backoff on rate limiting. Since PetScan sends no CORS headers, that query runs through a small, public CORS proxy on [Wikimedia Toolforge](https://toolforge.org/) (`kitproxy.toolforge.org`). Only public Commons data is retrieved; nothing is sent to third parties.
+Thumbnails, original URLs and upload timestamps always come directly from the Commons MediaWiki API (`origin=*`), in batches of 50 with retry and backoff on rate limiting. The PetScan query goes straight to `petscan.toolforge.org` on [Wikimedia Toolforge](https://toolforge.org/), which sends CORS headers itself; up to v6.16.0 Kitly needed a small proxy of its own for this. Only public Commons data is retrieved; nothing is sent to third parties.
 
 ---
 
@@ -104,7 +105,7 @@ The entire interface is available in **English and German**; on first launch the
 
 ## 📦 Version & changelog
 
-Current version: **v6.16.0**. You'll find the full history in [CHANGELOG.md](CHANGELOG.md) as well as directly in the tool via the **⚽** version badge.
+Current version: **v7.0.0**. You'll find the full history in [CHANGELOG.md](CHANGELOG.md) as well as directly in the tool via the **⚽** version badge.
 
 ## 📄 License
 

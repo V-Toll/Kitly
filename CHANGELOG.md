@@ -1,9 +1,23 @@
 # Changelog
 
-All notable changes to *Kitly* – newest version first. These entries are also available directly in the tool via the **⚽** version badge.
+All notable changes to *Kitly* – newest version first. The latest two versions are also shown directly in the tool via the **⚽** version badge.
 
 Named minor versions (with a codename) are feature releases; patches cover bug fixes and polish.
 
+
+## v7.0.0 — 2026-12-20 — "Eigenregie"
+
+- **No more proxy of our own.** PetScan now sends CORS headers itself, so Kitly queries `petscan.toolforge.org` directly and the Toolforge proxy `kitproxy` is no longer needed. As a side effect the namespace parameter `ns[6]=1` from v6.14.0 now actually reaches PetScan; the proxy used to rebuild the query and dropped it.
+- **Export and import of your ticks.** Two new buttons next to "Show completed" save the ticked kit sets and files, the unticked categories and the "hide if used in" countries as a JSON file and read such a file back. Importing merges: existing ticks stay, new ones are added, and where both sides know the same entry the newer one wins. Nothing is ever replaced wholesale. The file carries a format number so later versions can still read it.
+- **The date means your local day.** "Date (after)" now starts at 00:00 local time instead of 00:00 UTC, and the default "yesterday" as well as the "since last visit" day come from the local calendar.
+- **Commons search: every title search gets the full limit.** With a small limit the first search (kit bodies) used to consume the whole budget, so shorts, socks and sleeves were not searched at all. Each of the five searches now runs up to the limit, and the result is trimmed to the newest files across all of them. The limit warning says "at least as many" accordingly.
+- Fix: **Cancel no longer changes the list.** Cancelling while PetScan results were being checked left the unchecked PetScan rows in place, and they appeared with the next redraw.
+- Fix: **a retrieval started while one is running is no longer dropped.** It cancels the running one and starts afresh, so the list always matches the fields. Date and limit wait 0.9 seconds after the last change before fetching, because Firefox reports every edited part of the date.
+- Fix: **categories of all files are complete.** The category limit applies per request, not per file, the same trap as the usage budget in v6.13.1. Kitly follows the continuation now, and a block that failed is no longer cached as "no categories", so the category filter works for those files on the next run.
+- The inline "Used in:" line asks for all parts of a kit set in one request instead of one request per file.
+- Accessibility: the football in the title no longer spins; the background drift, the title shimmer and the hint in the collapsed header stop when the system asks for reduced motion. Input fields show a clearly visible focus ring. The "Show completed" button in the empty state has a solid background (5.9:1 instead of down to 2.7:1 in dark mode). The usage buttons carry a label.
+- The collapsed header opens again when you scroll back to the top. Enabling notifications shows its note in the status line instead of a dialog box.
+- Internal: one retry loop for every API call (thumbnails, categories and the German links had their own without `Retry-After`); the card markup lives in one place and the tick buttons are part of it instead of being added by an observer on the whole page; the statistics line no longer forces a layout per card; the in-tool changelog shows the last two versions; new self-tests `test-parser.js` and `test-transfer.js`.
 
 ## v6.16.0 — 2026-12-01 — "Aufstellung"
 

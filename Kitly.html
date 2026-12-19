@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Ziele (v6.15.0 festgehalten, v6.16.0 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
+  <!-- Ziele (v6.15.0 festgehalten, v7.0.0 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
        Datei per Doppelklick geöffnet (file://). Oberfläche zweisprachig DE/EN (I18N unten).
        Optik: die vorhandene „Pitch"-Palette, hell/dunkel über die CSS-Variablen. -->
   <!-- Favicon v3.4.0 - Zentriertes Trikot mit Checkmark -->
@@ -173,10 +173,11 @@
     .filter-grid input[type="number"]:focus,
     .filter-grid input[type="search"]:focus,
     .filter-grid select:focus {
-      outline: none;
+      /* v7.0.0: sichtbarer Fokusring statt eines Schattens mit 18 % Deckkraft. */
+      outline: 2px solid var(--pitch-highlight);
+      outline-offset: 2px;
       transform: none;
       border-color: var(--pitch-highlight);
-      box-shadow: 0 0 0 3px rgba(129, 166, 159, 0.18);
       background: rgba(7, 38, 29, 0.78);
     }
 
@@ -372,14 +373,10 @@
 
     .title-icon {
       font-size: 32px;
-      animation: spin 3s linear infinite;
+      /* v7.0.0: dreht sich nicht mehr (Endlosanimation, WCAG 2.2.2). */
       filter: drop-shadow(0 0 10px rgba(129, 166, 159, 0.6));
     }
 
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
 
     .title-main {
       background: linear-gradient(135deg, var(--line-white) 0%, var(--pitch-highlight) 50%, var(--line-white) 100%);
@@ -445,10 +442,10 @@
       font-weight: 500;
     }
 
-    input:focus, select:focus {
-      outline: none;
+    input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--pitch-highlight);
+      outline-offset: 2px;
       border-color: var(--pitch-highlight);
-      box-shadow: 0 0 0 3px rgba(129, 166, 159, 0.18);
     }
 
     input:hover, select:hover {
@@ -803,6 +800,8 @@
       32%           { opacity: 1;    transform: translateY(-4px); }
     }
     @media (prefers-reduced-motion: reduce) {
+      /* v7.0.0: auch Hintergrund, Schriftzug und der Hinweis im eingeklappten Kopf. */
+      body, .title-main, header.collapsed::after { animation: none; }
       .loading-ball, .loading-ball-shadow, .loading-dots i { animation: none; }
     }
 
@@ -1458,7 +1457,7 @@
   <h1>
     <span class="title-icon">⚽</span>
     <span class="title-main">Kitly</span>
-    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v6.16.0</button>
+    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v7.0.0</button>
   </h1>
   
   <div class="header-actions">
@@ -1589,6 +1588,12 @@
   <div class="unified-storage-bar">
     <button id="btnToggleCompleted" onclick="toggleShowCompleted()" class="unified-toggle-btn" data-de="👁️ Erledigte anzeigen" data-en="👁️ Show completed">👁️ Show completed</button>
     <div id="unified-stats" class="unified-stats-text" data-de="Klicke auf &quot;Aktualisieren&quot; um Daten zu laden" data-en="Click &quot;Refresh&quot; to load data">Click "Refresh" to load data</div>
+    <!-- v7.0.0: Haken sichern und übertragen. -->
+    <button type="button" class="unified-toggle-btn" onclick="exportCompleted()" title="Save ticks and filters as a JSON file"
+            data-title-de="Haken und Filter als JSON-Datei sichern" data-title-en="Save ticks and filters as a JSON file"><span data-de="⬇️ Export" data-en="⬇️ Export">⬇️ Export</span></button>
+    <button type="button" class="unified-toggle-btn" onclick="document.getElementById('importFile').click()" title="Load saved ticks (merged with the current ones)"
+            data-title-de="Gesicherte Haken einlesen (werden zusammengeführt)" data-title-en="Load saved ticks (merged with the current ones)"><span data-de="⬆️ Import" data-en="⬆️ Import">⬆️ Import</span></button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
 </header>
 
@@ -1640,7 +1645,7 @@ var I18N = {
     "usage.inlineLoading": "Verwendung wird geladen…",
     "usage.scanning": "Prüfe Verwendung … {n}/{total}",
     "usage.filterNone": "Keine Verwendungen gefunden.",
-    "notice.proxyUrl": "PetScan-Proxy-URL: <a href=\"{link}\" target=\"_blank\">öffnen</a> — bitte warten…",
+    "notice.proxyUrl": "PetScan-Abfrage: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">öffnen</a> — bitte warten…",
     "notify.on": "An", "notify.off": "Aus",
     "notify.btnTitle": "Benachrichtigen, wenn die Suche fertig ist",
     "notify.heading": "Kitly — Suche abgeschlossen",
@@ -1649,8 +1654,8 @@ var I18N = {
     "notify.bodyNone": "Keine neuen Trikots gefunden.",
     "notify.enabledBody": "Benachrichtigungen aktiviert. Du wirst informiert, wenn eine Suche fertig ist.",
     "notify.enabledOk": "Benachrichtigungen aktiviert. Du bekommst eine Desktop-Benachrichtigung, wenn die Suche fertig ist. Zusätzlich blinkt der Tab-Titel „✅ Kitly“.",
-    "notify.enabledFallback": "Benachrichtigungen aktiviert.\n\nDein Browser zeigt für lokale Dateien (file://) offenbar keine Desktop-Benachrichtigung. Stattdessen blinkt der Tab-Titel „✅ Kitly“, sobald die Suche fertig ist – das siehst du auch in einem anderen Tab.\n\nFür echte Desktop-Benachrichtigungen: Kitly über einen lokalen Server/HTTPS öffnen oder einen Browser nutzen, der file:// erlaubt (z. B. Chrome).",
-    "notice.limitReached": "⚠️ Limit erreicht: die Quelle hat {n} Treffer geliefert – genau so viele, wie das Limit erlaubt. Weitere Dateien im Zeitraum wurden abgeschnitten. Erhöhe das „Limit“ (bis 10000) oder wähle ein kleineres Zeitfenster.",
+    "notify.enabledFallback": "Benachrichtigungen aktiviert. Dein Browser zeigt für lokale Dateien (file://) offenbar keine Desktop-Benachrichtigung. Stattdessen blinkt der Tab-Titel „✅ Kitly“, sobald die Suche fertig ist – das siehst du auch in einem anderen Tab. Für echte Desktop-Benachrichtigungen: Kitly über einen lokalen Server/HTTPS öffnen oder einen Browser nutzen, der file:// erlaubt (z. B. Chrome).",
+    "notice.limitReached": "⚠️ Limit erreicht: die Quelle hat {n} Treffer geliefert, mindestens so viele, wie das Limit erlaubt. Weitere Dateien im Zeitraum wurden abgeschnitten. Erhöhe das „Limit“ (bis 10000) oder wähle ein kleineres Zeitfenster.",
     "notice.noTeamsFiltered": "Keine Teams entsprechen den Filterkriterien.",
     "notice.noTeamsFound": "Keine Teams gefunden.",
     "notice.teamsFound": "{n} Teams gefunden.",
@@ -1694,6 +1699,10 @@ var I18N = {
     "btn.sinceLastVisitTitle": "Setzt das Datum auf den letzten Abruf ({date}) und lädt neu.",
     "warn.usageCacheFull": "⚠️ Der lokale Speicher ist voll. Verwendungsdaten werden diese Sitzung nicht zwischengespeichert, alles andere funktioniert weiter. Abhilfe: Browserdaten für diese Seite löschen.",
     "storage.migrated": "ℹ️ Abhak-Daten auf Schema 6 umgestellt: {sets} Kitsets und {files} Dateien übernommen, {teams} Team-Haken aufgelöst (sie blendeten künftige Saisons dauerhaft aus). Der alte Stand liegt als Sicherung unter „kitStorage_v5_backup“.",
+    "transfer.done": "Import: {sets} neue Kitsets und {files} neue Dateien übernommen, vorhandene Haken bleiben.",
+    "transfer.failed": "⚠️ Import fehlgeschlagen: {msg}",
+    "transfer.notKitly": "Das ist keine Kitly-Exportdatei.",
+    "transfer.tooNew": "Die Datei stammt aus einer neueren Kitly-Version.",
     "storage.migrationFailed": "⚠️ Die alten Abhak-Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht und liegen weiter unter „kitStorage_v5“.",
     "kitType.h": "Heim", "kitType.a": "Auswärts", "kitType.t": "Ausweich",
     "kitType.e": "Europa", "kitType.f": "Viertes", "kitType.gk": "Torhüter",
@@ -1749,7 +1758,7 @@ var I18N = {
     "usage.inlineLoading": "Loading usage…",
     "usage.scanning": "Checking usage … {n}/{total}",
     "usage.filterNone": "No usages found.",
-    "notice.proxyUrl": "PetScan proxy URL: <a href=\"{link}\" target=\"_blank\">open</a> — please wait…",
+    "notice.proxyUrl": "PetScan query: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">open</a> — please wait…",
     "notify.on": "On", "notify.off": "Off",
     "notify.btnTitle": "Notify when the search is done",
     "notify.heading": "Kitly — search complete",
@@ -1758,8 +1767,8 @@ var I18N = {
     "notify.bodyNone": "No new kits found.",
     "notify.enabledBody": "Notifications enabled. You'll be notified when a search finishes.",
     "notify.enabledOk": "Notifications enabled. You'll get a desktop notification when the search finishes. The tab title also flashes “✅ Kitly”.",
-    "notify.enabledFallback": "Notifications enabled.\n\nYour browser apparently doesn't show desktop notifications for local files (file://). Instead, the tab title flashes “✅ Kitly” when the search finishes – visible even from another tab.\n\nFor real desktop notifications: open Kitly via a local server/HTTPS, or use a browser that allows file:// (e.g. Chrome).",
-    "notice.limitReached": "⚠️ Limit reached: the source returned {n} results – exactly as many as the limit allows. Further files in the period were cut off. Raise the “Limit” (up to 10000) or pick a smaller date range.",
+    "notify.enabledFallback": "Notifications enabled. Your browser apparently doesn't show desktop notifications for local files (file://). Instead, the tab title flashes “✅ Kitly” when the search finishes – visible even from another tab. For real desktop notifications: open Kitly via a local server/HTTPS, or use a browser that allows file:// (e.g. Chrome).",
+    "notice.limitReached": "⚠️ Limit reached: the source returned {n} results, at least as many as the limit allows. Further files in the period were cut off. Raise the “Limit” (up to 10000) or pick a smaller date range.",
     "notice.noTeamsFiltered": "No teams match the filter criteria.",
     "notice.noTeamsFound": "No teams found.",
     "notice.teamsFound": "{n} teams found.",
@@ -1803,6 +1812,10 @@ var I18N = {
     "btn.sinceLastVisitTitle": "Sets the date to your last retrieval ({date}) and reloads.",
     "warn.usageCacheFull": "⚠️ Local storage is full. Usage data will not be cached this session; everything else keeps working. Fix: clear the browser data for this page.",
     "storage.migrated": "ℹ️ Completion data migrated to schema 6: {sets} kit sets and {files} files carried over, {teams} team ticks dissolved (they permanently hid future seasons). The previous state is kept as a backup under “kitStorage_v5_backup”.",
+    "transfer.done": "Import: {sets} new kit sets and {files} new files added, existing ticks kept.",
+    "transfer.failed": "⚠️ Import failed: {msg}",
+    "transfer.notKitly": "This is not a Kitly export file.",
+    "transfer.tooNew": "The file comes from a newer version of Kitly.",
     "storage.migrationFailed": "⚠️ The old completion data could not be read. Nothing was deleted; it is still stored under “kitStorage_v5”.",
     "kitType.h": "Home", "kitType.a": "Away", "kitType.t": "Third",
     "kitType.e": "Europe", "kitType.f": "Fourth", "kitType.gk": "Goalkeeper",
@@ -2039,7 +2052,7 @@ async function toggleNotify() {
   var osShown = false;
   if (osNotifyAllowed()) { try { showKitlyNotification(t('notify.heading'), t('notify.enabledBody')); osShown = true; } catch (e) {} }
   flashTitleDone(0, true);
-  alert(osShown ? t('notify.enabledOk') : t('notify.enabledFallback'));
+  setNotice(osShown ? t('notify.enabledOk') : t('notify.enabledFallback')); // v7.0.0: statt alert()
 }
 // Nach Abschluss der Suche melden – wenn das Feature aktiviert ist. Desktop-
 // Benachrichtigung wo erlaubt, Tab-Titel-Blinken immer (auch bei aktivem Tab).
@@ -2057,14 +2070,31 @@ function notifySearchDone(count) {
 // ================================================
 // === DATENABRUF (fetchData + Render) ===
 // ================================================
-const PETSCAN_PROXY = "https://kitproxy.toolforge.org/petscan";
+// v7.0.0: PetScan sendet selbst CORS-Header, der eigene Proxy (kitproxy) entfällt.
+// petscan.wmcloud.org leitet nur weiter; die Weiterleitung trägt keine CORS-Freigabe.
+const PETSCAN_URL = "https://petscan.toolforge.org/";
 let allFiles = [];
 let isDataLoaded = false;
 
+// v7.0.0: Das Datumsfeld meint den LOKALEN Tag (ab 00:00 Uhr Ortszeit). Bis v6.16.0
+// galt 00:00 UTC, und „Gestern" kam aus toISOString(), also aus dem UTC-Kalender.
+function localDay(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function yesterday() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0,10);
+  return localDay(d);
+}
+// "YYYY-MM-DD" (lokal) -> Beginn dieses Tages als UTC-Zeitstempel im MediaWiki-Format.
+function dayStartMw(day) {
+  var p = String(day).split('-');
+  return new Date(+p[0], p[1] - 1, +p[2]).toISOString().replace(/[^0-9]/g, '').slice(0, 14);
+}
+// Dasselbe als ISO 8601 für Parameter wie cmend.
+function dayStartIso(day) {
+  var m = dayStartMw(day);
+  return m.slice(0, 4) + '-' + m.slice(4, 6) + '-' + m.slice(6, 8) + 'T' + m.slice(8, 10) + ':' + m.slice(10, 12) + ':' + m.slice(12, 14) + 'Z';
 }
 // v6.13.0: Das Datumsfeld wird NUR noch beim Laden und unmittelbar vor einem
 // Abruf vorbelegt. Vorher tat das readControls(), das aus jedem Render- und
@@ -2102,7 +2132,10 @@ function getSelectedKitTypes() {
 }
 var _loadingPrevFocus = null;
 function showLoading(on) {
-  document.getElementById("loading").style.display = on ? "flex" : "none";
+  var ov = document.getElementById("loading");
+  var wasOpen = ov.style.display === "flex";
+  ov.style.display = on ? "flex" : "none";
+  if (on && wasOpen) return;
   // v6.15.0: Fokus auf „Abbrechen“, solange das Overlay offen ist, danach zurück.
   if (on) {
     _loadingPrevFocus = document.activeElement;
@@ -2579,7 +2612,7 @@ function getBaseFilteredFiles(opts) {
   // am/nach dem „nach"-Datum liegt. Reine Neu-Versionen alter Dateien fallen raus.
   // (firstUploadTs unbekannt -> behalten; keine Daten geladen -> kein Filter.)
   if (ctrl.hideUpdates && ctrl.after) {
-    var afterMw = ctrl.after.replace(/-/g, '') + '000000';
+    var afterMw = dayStartMw(ctrl.after);
     filtered = filtered.filter(function(f) { return !f.firstUploadTs || f.firstUploadTs >= afterMw; });
   }
   if (!(opts && opts.skipSeason) && ctrl.seasonFilter && ctrl.seasonFilter !== '') {
@@ -2727,6 +2760,42 @@ function groupIntoTeams(files) {
   return Object.keys(teams).map(function(k) { return teams[k]; }).sort(byNewestDateDesc);
 }
 function safeId(str) { if (!str) return 'unknown'; return str.replace(/[^a-zA-Z0-9_-]/g, '_'); }
+// v7.0.0: Gemeinsame Bausteine der drei Ansichten. Das Markup stand vorher dreifach und
+// die Stutzen-Regel doppelt im Code (die Kitset-Ansicht hinkte bis v6.13.0 hinterher).
+// Die Abhak-Buttons stehen direkt im Markup; bis v6.16.0 setzte sie ein MutationObserver
+// auf den ganzen body 100 ms nach jedem Rendern nachträglich ein.
+var PART_ORDER = ['body', 'left_arm', 'right_arm', 'shorts', 'socks'];
+function checkBtnHtml(cls) {
+  return '<button type="button" class="' + cls + '" role="checkbox" aria-checked="false" aria-label="' + usageEscAttr(t('aria.markDone')) + '"></button>';
+}
+function fileCardHtml(file, labelHtml) {
+  return '<div class="file-card" data-file="' + usageEscAttr(file.title) + '" data-ts="' + usageEscAttr(file.uploadTs || file.touched || '') + '">'
+    + checkBtnHtml('check-btn')
+    + '<button type="button" class="usage-btn" title="' + t('btn.showUsage') + '" aria-label="' + t('btn.showUsage') + '">📊</button>'
+    + '<div class="file-header"><a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.title) + '" target="_blank" rel="noopener noreferrer">' + labelHtml + '</a></div>'
+    + '<div class="file-thumb"><img class="lazy-thumb" data-filename="' + usageEscAttr(file.title) + '" alt=""></div>'
+    + '<div class="file-meta">' + fileMetaHtml(file) + '</div></div>';
+}
+// Teile in Figur-Reihenfolge; Kurzstutzen fallen weg, wenn es zum Kitset lange gibt.
+function kitsetParts(parts) {
+  parts = parts.slice().sort(function(a, b) { return PART_ORDER.indexOf(a.analysis.part) - PART_ORDER.indexOf(b.analysis.part); });
+  var socks = parts.filter(function(p) { return p.analysis.part === 'socks'; });
+  if (socks.length > 1 && socks.some(function(p) { return p.analysis.is_long_socks; })) {
+    parts = parts.filter(function(p) { return p.analysis.part !== 'socks' || p.analysis.is_long_socks; });
+  }
+  return parts;
+}
+function kitsetCardHtml(kitset, titleHtml, legacyKey, showUsage) {
+  var parts = kitsetParts(kitset.parts);
+  var partsHtml = parts.map(function(p) {
+    var label = (p.analysis.part === 'socks' && p.analysis.is_long_socks) ? t('part.socksLong') : partName(p.analysis.part);
+    return fileCardHtml(p.file, label);
+  }).join('');
+  return '<div class="kitset-card" data-kitset-id="' + usageEscAttr(kitset.id) + '" data-legacy-kitset-id="' + usageEscAttr(legacyKey) + '" data-kit-type="' + usageEscAttr(kitset.kit_type || 'unknown') + '">'
+    + '<div class="kitset-header">' + checkBtnHtml('kitset-check-btn') + '<div class="kitset-title">' + titleHtml + '</div><div class="kitset-subtitle">' + tp('label.parts', parts.length) + '</div></div>'
+    + buildKitFigureHtml(parts) + '<div class="kitset-parts">' + partsHtml + '</div>'
+    + (showUsage ? '<div class="kitset-usage" data-usage-pending="1"></div>' : '') + '</div>';
+}
 function renderTeams() {
   var filteredFiles = getFilteredFiles();
   var teams = groupIntoTeams(filteredFiles);
@@ -2738,24 +2807,10 @@ function renderTeams() {
   setNotice(tp('notice.teamsFound', teams.length));
   var showUsage = readControls().showUsage; // v6.8.0: Inline-Verwendung pro Kitset
   var kitTypeOrder = { h: 1, a: 2, t: 3, gkh: 4, gka: 5, gkt: 6, gk: 7, gkd: 7 };
-  var partOrder = ['body', 'left_arm', 'right_arm', 'shorts', 'socks'];
   function seasonLabel(code) {
     if (!code) return t('season.none');
     var label = formatSeasonLabel(code);
     return label.indexOf('/') === -1 ? t('season.prefix', { label: label }) : label;
-  }
-  function kitsetCardHtml(kitset, teamName, seasonCode) {
-    var kitType = kitset.kit_type || 'unknown';
-    kitset.parts.sort(function(a, b) { return partOrder.indexOf(a.analysis.part) - partOrder.indexOf(b.analysis.part); });
-    var socksFiles = kitset.parts.filter(function(p) { return p.analysis.part === 'socks'; });
-    if (socksFiles.length > 1 && socksFiles.some(function(p) { return p.analysis.is_long_socks; })) kitset.parts = kitset.parts.filter(function(p) { return p.analysis.part !== 'socks' || p.analysis.is_long_socks; });
-    var displayName = kitTypeName(kitType) || kitType.toUpperCase();
-    var partsHtml = kitset.parts.map(function(part) {
-      var pn = partName(part.analysis.part);
-      if (part.analysis.part === 'socks' && part.analysis.is_long_socks) pn = t('part.socksLong');
-      return "<div class=\"file-card\" data-file=\"" + usageEscAttr(part.file.title) + "\" data-ts=\"" + usageEscAttr(part.file.uploadTs || part.file.touched || '') + "\"><button class=\"usage-btn\" title=\"" + t('btn.showUsage') + "\">📊</button><div class=\"file-header\"><a href=\"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(part.file.title) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + pn + "</a></div><div class=\"file-thumb\"><img class=\"lazy-thumb\" data-filename=\"" + usageEscAttr(part.file.title) + "\" alt=\"\"></div><div class=\"file-meta\">" + fileMetaHtml(part.file) + "</div></div>";
-    }).join('');
-    return "<div class=\"kitset-card\" data-kitset-id=\"" + usageEscAttr(kitset.id) + "\" data-legacy-kitset-id=\"" + usageEscAttr(legacyTeamsViewKitsetKey(teamName, seasonCode, kitType)) + "\" data-kit-type=\"" + kitType + "\"><div class=\"kitset-header\"><div class=\"kitset-title\">" + displayName + "</div><div class=\"kitset-subtitle\">" + tp('label.parts', kitset.parts.length) + "</div></div>" + buildKitFigureHtml(kitset.parts) + "<div class=\"kitset-parts\">" + partsHtml + "</div>" + (showUsage ? "<div class=\"kitset-usage\" data-usage-pending=\"1\"></div>" : "") + "</div>";
   }
   teams.forEach(function(team) {
     var safeTeam = safeId(team.team);
@@ -2765,7 +2820,7 @@ function renderTeams() {
     teamCard.className = "team-group";
     teamCard.setAttribute("data-team-id", safeTeam);
     var subtitle = seasonCount + " " + (seasonCount === 1 ? t('label.seasonSingular') : t('label.seasonPlural')) + " • " + tp('label.parts', team.total_parts);
-    teamCard.innerHTML = "<div class=\"team-header\"><div class=\"team-title\">" + usageEscAttr(team.team.charAt(0).toUpperCase() + team.team.slice(1)) + "</div><div class=\"team-subtitle\">" + subtitle + "</div><button class=\"team-check-btn\" data-team-id=\"" + safeTeam + "\" role=\"checkbox\" aria-checked=\"false\" tabindex=\"0\" aria-label=\"" + usageEscAttr(t('aria.markDone')) + "\"></button></div><div class=\"team-kits\"></div>";
+    teamCard.innerHTML = "<div class=\"team-header\"><div class=\"team-title\">" + usageEscAttr(team.team.charAt(0).toUpperCase() + team.team.slice(1)) + "</div><div class=\"team-subtitle\">" + subtitle + "</div><button type=\"button\" class=\"team-check-btn\" data-team-id=\"" + safeTeam + "\" role=\"checkbox\" aria-checked=\"false\" aria-label=\"" + usageEscAttr(t('aria.markDone')) + "\"></button></div><div class=\"team-kits\"></div>";
     var teamKits = teamCard.querySelector(".team-kits");
     seasonKeys.forEach(function(sk) {
       var sg = team.seasons[sk];
@@ -2775,7 +2830,10 @@ function renderTeams() {
         var ka = sg.kitsets[a].kit_type || 'unknown', kb = sg.kitsets[b].kit_type || 'unknown';
         return (kitTypeOrder[ka] || 999) - (kitTypeOrder[kb] || 999) || ka.localeCompare(kb) || a.localeCompare(b);
       });
-      var kitsetsHtml = setKeys.map(function(sid) { return kitsetCardHtml(sg.kitsets[sid], team.team, sg.season); }).join('');
+      var kitsetsHtml = setKeys.map(function(sid) {
+        var k = sg.kitsets[sid], kt = k.kit_type || 'unknown';
+        return kitsetCardHtml(k, usageEscAttr(kitTypeName(kt) || kt.toUpperCase()), legacyTeamsViewKitsetKey(team.team, sg.season, kt), showUsage);
+      }).join('');
       var block = document.createElement("div");
       block.className = "season-block";
       block.innerHTML = "<div class=\"season-header\"><span class=\"season-title\">" + seasonLabel(sg.season) + "</span><button class=\"copy-infobox-btn\" onclick=\"event.stopPropagation(); copyTeamInfobox(this);\" title=\"" + t('btn.copyInfoboxTitle') + "\">" + t('btn.copyInfobox') + "</button></div><div class=\"season-kits\">" + kitsetsHtml + "</div>";
@@ -2794,34 +2852,12 @@ function renderKitsets() {
   if (kitsets.length === 0) { setNotice(isDataLoaded ? t('notice.noKitsetsFiltered') : t('notice.noKitsetsFound')); return; }
   setNotice(tp('notice.kitsetsFound', kitsets.length));
   var showUsage = readControls().showUsage; // v6.8.0: Inline-Verwendung pro Kitset
-  var partOrder = ['body', 'left_arm', 'right_arm', 'shorts', 'socks'];
-  kitsets.forEach(function(kitset) {
-	var title = (kitset.team ? usageEscAttr(kitset.team.charAt(0).toUpperCase() + kitset.team.slice(1)) : t('label.unknown')) + (kitset.season ? " " + formatSeasonLabel(kitset.season) : "") + (kitset.kit_type ? " " + (kitTypeName(kitset.kit_type) || kitset.kit_type) : "");
-	var card = document.createElement("div");
-	card.className = "kitset-card";
-	card.setAttribute("data-kitset-id", kitset.id);
-	// v6.12.0: Schlüssel, unter dem dieses Kitset bis v6.11.1 in der Teams-Ansicht
-	// abgehakt worden sein könnte – nur zum Wiedererkennen alter Haken.
-	card.setAttribute("data-legacy-kitset-id", legacyTeamsViewKitsetKey(kitset.team, kitset.season, kitset.kit_type || 'unknown'));
-	// v6.13.2: Gleichziehen mit der Teams-Ansicht. Ohne das Attribut liest
-	// ciBuildInfoboxCode() hier null und müsste die Kit-Nummer raten.
-	card.setAttribute("data-kit-type", kitset.kit_type || 'unknown');
-	kitset.parts.sort(function(a, b) { return partOrder.indexOf(a.analysis.part) - partOrder.indexOf(b.analysis.part); });
-	// v6.13.0: Kurzstutzen ausblenden, wenn es zum selben Kitset lange Stutzen gibt.
-	// Stand bisher nur in der Teams-Ansicht, dadurch hatte dasselbe Kitset je nach
-	// Ansicht unterschiedlich viele Teile und eine andere Kit-Figur.
-	var socksFiles = kitset.parts.filter(function(p) { return p.analysis.part === 'socks'; });
-	if (socksFiles.length > 1 && socksFiles.some(function(p) { return p.analysis.is_long_socks; })) {
-	  kitset.parts = kitset.parts.filter(function(p) { return p.analysis.part !== 'socks' || p.analysis.is_long_socks; });
-	}
-	var partsHtml = kitset.parts.map(function(part) {
-	  var pn = partName(part.analysis.part);
-	  if (part.analysis.part === 'socks' && part.analysis.is_long_socks) pn = t('part.socksLong');
-	  return "<div class=\"file-card\" data-file=\"" + usageEscAttr(part.file.title) + "\" data-ts=\"" + usageEscAttr(part.file.uploadTs || part.file.touched || '') + "\"><button class=\"usage-btn\" title=\"" + t('btn.showUsage') + "\">📊</button><div class=\"file-header\"><a href=\"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(part.file.title) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + pn + "</a></div><div class=\"file-thumb\"><img class=\"lazy-thumb\" data-filename=\"" + usageEscAttr(part.file.title) + "\" alt=\"\"></div><div class=\"file-meta\">" + fileMetaHtml(part.file) + "</div></div>";
-	}).join('');
-	card.innerHTML = "<div class=\"kitset-header\"><div class=\"kitset-title\">" + title + "</div><div class=\"kitset-subtitle\">" + tp('label.parts', kitset.parts.length) + "</div></div>" + buildKitFigureHtml(kitset.parts) + "<div class=\"kitset-parts\">" + partsHtml + "</div>" + (showUsage ? "<div class=\"kitset-usage\" data-usage-pending=\"1\"></div>" : "");
-	grid.appendChild(card);
-  });
+  // v6.12.0: data-legacy-kitset-id ist der Schlüssel, unter dem dieses Kitset bis v6.11.1
+  // in der Teams-Ansicht abgehakt worden sein könnte – nur zum Wiedererkennen alter Haken.
+  grid.innerHTML = kitsets.map(function(kitset) {
+	var title = (kitset.team ? usageEscAttr(kitset.team.charAt(0).toUpperCase() + kitset.team.slice(1)) : t('label.unknown')) + (kitset.season ? " " + formatSeasonLabel(kitset.season) : "") + (kitset.kit_type ? " " + usageEscAttr(kitTypeName(kitset.kit_type) || kitset.kit_type) : "");
+	return kitsetCardHtml(kitset, title, legacyTeamsViewKitsetKey(kitset.team, kitset.season, kitset.kit_type || 'unknown'), showUsage);
+  }).join('');
 }
 function renderSingleFiles() {
   var filteredFiles = getFilteredFiles();
@@ -2831,14 +2867,7 @@ function renderSingleFiles() {
   grid.innerHTML = "";
   if (filteredFiles.length === 0) { setNotice(isDataLoaded ? t('notice.noFilesFiltered') : t('notice.noFilesFound')); return; }
   setNotice(t('notice.filesCount', { n: filteredFiles.length, total: allFiles.length }));
-  filteredFiles.forEach(function(f) {
-	var div = document.createElement("div");
-	div.className = "file-card";
-	div.setAttribute("data-file", f.title);
-	div.setAttribute("data-ts", f.uploadTs || f.touched || "");
-	div.innerHTML = "<button class=\"usage-btn\" title=\"" + t('btn.showUsage') + "\">📊</button><div class=\"file-header\"><a href=\"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.title) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + usageEscAttr(f.title) + "</a></div><div class=\"file-thumb\"><img class=\"lazy-thumb\" data-filename=\"" + usageEscAttr(f.title) + "\" alt=\"\"></div><div class=\"file-meta\">" + fileMetaHtml(f) + "</div>";
-	grid.appendChild(div);
-  });
+  grid.innerHTML = filteredFiles.map(function(f) { return fileCardHtml(f, usageEscAttr(f.title)); }).join('');
 }
 // ================================================================================
 // === v6.1 „Aufstellung" – ZUSAMMENGESETZTE KIT-ANSICHT ========================
@@ -3207,23 +3236,35 @@ async function fetchCategoriesForFiles(files) {
   var need = files.filter(function(f) { return !(f in categoryCache); });
   for (var i = 0; i < need.length; i += 50) {
     var batch = need.slice(i, i + 50);
-    var url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      action: 'query', titles: batch.map(function(f) { return 'File:' + f; }).join('|'),
-      prop: 'categories', cllimit: 'max', clshow: '!hidden', format: 'json', origin: '*'
-    });
+    // v7.0.0: cllimit gilt pro Anfrage, nicht pro Datei (derselbe Fehler wie v6.13.1 bei
+    // der Verwendung). Der Fortsetzung folgen; ein unvollständiger oder fehlgeschlagener
+    // Block kommt nicht in den Cache, damit der nächste Lauf ihn erneut anfragt.
     try {
-      var data = await apiFetchJsonRetry(url, 3);
-      var normalMap = {};
-      if (data.query.normalized) data.query.normalized.forEach(function(n) { normalMap[n.to] = n.from; });
-      Object.values(data.query.pages).forEach(function(page) {
-        var list = (page.categories || []).map(function(c) { return c.title.replace(/^Category:/, ''); });
-        [page.title, normalMap[page.title]].forEach(function(full) {
-          if (!full) return;
-          var name = full.replace(/^File:/, '');
-          categoryCache[name] = list; categoryCache[name.replace(/ /g, '_')] = list; categoryCache[name.replace(/_/g, ' ')] = list;
+      var lists = {}, from = {}, cont = null, guard = 0;
+      do {
+        var q = {
+          action: 'query', titles: batch.map(function(f) { return 'File:' + f; }).join('|'),
+          prop: 'categories', cllimit: 'max', clshow: '!hidden'
+        };
+        if (cont) Object.keys(cont).forEach(function(k) { q[k] = cont[k]; });
+        var data = await mwApi(q);
+        var query = data.query || {};
+        (query.normalized || []).forEach(function(n) { from[n.to] = n.from; });
+        (query.pages || []).forEach(function(page) {
+          var l = lists[page.title] || (lists[page.title] = []);
+          (page.categories || []).forEach(function(c) { l.push(c.title.replace(/^Category:/, '')); });
+        });
+        cont = data.continue;
+      } while (cont && ++guard < 20);
+      if (cont) throw new Error('Kategorien unvollständig');
+      Object.keys(lists).forEach(function(full) {
+        [full, from[full]].forEach(function(v) {
+          if (!v) return;
+          var name = v.replace(/^File:/, '');
+          categoryCache[name] = categoryCache[name.replace(/ /g, '_')] = categoryCache[name.replace(/_/g, ' ')] = lists[full];
         });
       });
-    } catch (e) { batch.forEach(function(f) { if (!(f in categoryCache)) categoryCache[f] = []; }); }
+    } catch (e) { console.warn('[Kategorien] Block nicht geladen:', e); }
   }
   // Union über alle Teile des Kitsets, dedupliziert, Reihenfolge erhalten.
   var seen = {}, out = [];
@@ -3243,7 +3284,7 @@ function fillKitsetUsage(el) {
   var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
   el.innerHTML = '<span class="ku-info">' + t('usage.inlineLoading') + '</span>';
   Promise.all([
-    Promise.all(files.map(function(f) { return fetchGlobalUsage(f).catch(function() { return []; }); })),
+    fetchUsageForFiles(files).then(function(m) { return files.map(function(f) { return m[f]; }); }).catch(function() { return []; }),
     fetchCategoriesForFiles(files).catch(function() { return []; })
   ]).then(async function(res) {
       var results = res[0], cats = res[1];
@@ -3329,7 +3370,7 @@ async function fetchDeLinks(pages) {
         titles: batch.join('|'), format: 'json', formatversion: '2', origin: '*'
       });
       try {
-        var map = parseDeLangLinks(await apiFetchJsonRetry(url, 3));
+        var map = parseDeLangLinks(await fetchJsonRetry(url, true));
         batch.forEach(function(title) { deLinkCache[wiki + '|' + title] = map[title] || ''; });
       } catch (e) { console.warn('[DeLinks] ' + wiki + ':', e); }
     }
@@ -3847,7 +3888,7 @@ async function filterByRealUpload(files, afterDate) {
 
   // Untergrenze als 14-stelliger MW-Zeitstempel; da diese fix-breit und
   // null-aufgefüllt sind, entspricht der String-Vergleich der Chronologie.
-  var minMw = (afterDate || '').replace(/-/g, '') + '000000';
+  var minMw = afterDate ? dayStartMw(afterDate) : '';
 
   var uploadMap = await resolveUploadInfo(
     files.map(function(f) { return f.title; }),
@@ -3905,9 +3946,9 @@ async function fetchFromPetScan(ctrl) {
 	combination: "union", sortorder: "descending", output_limit: ctrl.limit,
 	categories: "Football kit templates\nAssociation football kits", // v6.3.2: redundante Unterkategorie entfernt (über PETSCAN_DEPTH bereits abgedeckt, Ergebnis unverändert)
 	format: "json", doit: "1",
-	after: ctrl.after.replace(/-/g, "") + "000000"
+	after: dayStartMw(ctrl.after)
   });
-  var url = PETSCAN_PROXY + "?" + params.toString();
+  var url = PETSCAN_URL + "?" + params.toString();
   setNotice("", url);
   progAt('pq', 0, t('prog.dPet'));
   var data = await fetchJSON(url, runSignal());
@@ -3939,7 +3980,7 @@ var COMMONS_CATEGORIES = [
 ];
 
 async function fetchCommonsCategoryTitles(ctrl, report) {
-  var cmend = ctrl.after + 'T00:00:00Z';
+  var cmend = dayStartIso(ctrl.after);
   var seen = {};
   // v6.14.0: Je Kategorie höchstens so viele Einträge holen, wie das Limit am Ende
   // überhaupt übrig lässt. Die Kategorie ist absteigend nach dem Zeitpunkt der
@@ -3997,7 +4038,7 @@ function capFiles(files, cap) {
 }
 
 async function fetchFromCommons(ctrl, opts) {
-  var minMw = ctrl.after.replace(/-/g, '') + '000000';
+  var minMw = dayStartMw(ctrl.after);
   var cap = Math.max(1, parseInt(ctrl.limit, 10) || 1000);
   // v6.13.1: In der Quelle „beide" wird erst nach dem Zusammenführen gekürzt,
   // sonst schneidet der erste Schnitt Treffer weg, die PetScan gar nicht liefert.
@@ -4006,14 +4047,13 @@ async function fetchFromCommons(ctrl, opts) {
   var byName = {};
   var incompleteParts = 0;   // v6.13.1: Zahl der abgebrochenen Teilabfragen
 
-  // v6.13.1: Früher hatte jeder der fünf Ströme ein eigenes Fünftel des Limits.
-  // Bei einem Teil mit vielen Neuzugängen brach der Strom deshalb ab, obwohl das
-  // Gesamtlimit noch lange nicht erreicht war. Jetzt gilt nur das Gesamtlimit.
-  var taken = 0;
-  streams:
+  // v7.0.0: Jede der fünf Titelsuchen darf bis zum vollen Limit laufen; gekürzt wird am
+  // Ende über alle hinweg auf die neuesten Dateien (capFiles). Mit einem gemeinsamen
+  // Zähler (v6.13.1–v6.16.0) verbrauchte die erste Suche (Trikots) bei kleinem Limit
+  // alles, und Hosen, Stutzen und Ärmel wurden gar nicht mehr gesucht.
   for (var s = 0; s < COMMONS_TITLE_PHRASES.length; s++) {
     var phrase = COMMONS_TITLE_PHRASES[s];
-    var sroffset = 0, pageNo = 0;
+    var sroffset = 0, pageNo = 0, taken = 0;
     try {
     while (taken < cap) {
       var q = {
@@ -4067,7 +4107,6 @@ async function fetchFromCommons(ctrl, opts) {
       incompleteParts++;
       console.error('[Commons-Suche] Strom "' + phrase + '" abgebrochen:', e);
     }
-    if (taken >= cap) break streams;
   }
 
   progAt('titles', 1);
@@ -4109,7 +4148,7 @@ async function fetchFromCommons(ctrl, opts) {
 
 // v6.13.0: Beide Quellen nacheinander, zusammengeführt über den Dateinamen.
 // Commons zuerst, weil dessen Treffer bereits aufgelöst sind; aus PetScan kommen
-// nur die Namen dazu, die Commons nicht kennt. Fällt PetScan aus (Proxy, Timeout),
+// nur die Namen dazu, die Commons nicht kennt. Fällt PetScan aus (Netz, Timeout),
 // bleibt das Commons-Ergebnis stehen und der Hinweis sagt es.
 async function fetchFromBoth(ctrl) {
   var norm = function(n) { return String(n || '').replace(/_/g, ' ').trim(); };
@@ -4179,9 +4218,11 @@ function updateFreshWarning(files, source) {
 // v6.14.0: Doppelklick auf „Daten abrufen" (oder Abrufen während ein Abruf läuft)
 // startete einen zweiten Durchlauf. Beide schrieben nach allFiles; wer später
 // fertig wurde, gewann, unabhängig davon, mit welchen Filtern er gestartet war.
-var fetchDataRunning = false;
+// v7.0.0: Ein weiterer Abruf während eines laufenden bricht diesen ab und startet danach
+// neu. Vorher wurde er verworfen, und die Liste passte nicht mehr zu den Feldern.
+var fetchDataRunning = false, fetchDataAgain = false;
 async function fetchData() {
-  if (fetchDataRunning) return;
+  if (fetchDataRunning) { fetchDataAgain = true; cancelRetrieval(); return; }
   fetchDataRunning = true;
   ensureAfterDefault();
   resetAnalysisCache();
@@ -4198,17 +4239,21 @@ async function fetchData() {
 	var res = (ctrl.dataSource === 'petscan') ? await fetchFromPetScan(ctrl)
 	        : (ctrl.dataSource === 'both')    ? await fetchFromBoth(ctrl)
 	        : await fetchFromCommons(ctrl);
-	allFiles = res.files;
-	// v6.11.1: Roh-Trefferzahl VOR allen Filtern mit dem Limit vergleichen.
-	setLimitWarning(res.rawCount, ctrl.limit);
+	// v7.0.0: Ergebnis lokal sammeln und allFiles erst nach dem letzten await ersetzen.
+	// Vorher stand die ungeprüfte PetScan-Liste schon in allFiles, wenn während der
+	// Upload-Prüfung abgebrochen wurde.
+	var files = res.files;
 	// v6.0.1: Nicht-Dateien (Kategorien o. Ä.) direkt an der Quelle aussortieren.
-	allFiles = allFiles.filter(function(f) { return f && isCommonsFile(f.title); });
+	files = files.filter(function(f) { return f && isCommonsFile(f.title); });
 	// v5.4.0: PetScan filtert nach `touched` (jede Bearbeitung). Nachgelagert nur
 	// echte Neu-Uploads behalten (Upload-Datum via imageinfo) – ignoriert reine
 	// Text-/Metadaten-Änderungen. Der Commons-Pfad hat das schon erledigt.
-	if (allFiles.length && !res.resolved) {
-	  allFiles = await filterByRealUpload(allFiles, ctrl.after);
+	if (files.length && !res.resolved) {
+	  files = await filterByRealUpload(files, ctrl.after);
 	}
+	allFiles = files;
+	// v6.11.1: Roh-Trefferzahl VOR allen Filtern mit dem Limit vergleichen.
+	setLimitWarning(res.rawCount, ctrl.limit);
 	updateFreshWarning(allFiles, ctrl.dataSource);
 	isDataLoaded = true;
 	// v6.14.0: Der Farb-Cache hängt am Upload-Zeitstempel; der Index muss zur neuen
@@ -4271,6 +4316,7 @@ async function fetchData() {
 	progEnd();
 	fetchDataRunning = false;
   }
+  if (fetchDataAgain) { fetchDataAgain = false; return fetchData(); }
   showLoading(false);
 }
 
@@ -5011,7 +5057,9 @@ function updateStats() {
 
   // v6.5.1: tatsächliche Sichtbarkeit prüfen (offsetParent === null, wenn das Element
   // ODER ein Vorfahr display:none hat) – Dateien in ausgeblendeten Teams zählen nicht mehr mit.
-  const isVisible = function(el) { return el.offsetParent !== null; };
+  // v7.0.0: Sichtbarkeit am display:none von applyCompletedState() ablesen statt über
+  // offsetParent, das für jede Karte ein Layout erzwang.
+  const isVisible = function(el) { return el.style.display !== 'none' && !el.parentElement.closest('[style*="display: none"]'); };
   const visibleTeams = [].filter.call(document.querySelectorAll('.team-group'), isVisible).length;
   const visibleFiles = [].filter.call(document.querySelectorAll('.file-card'), isVisible).length;
 
@@ -5024,6 +5072,65 @@ function updateStats() {
 }
 
 // === TOGGLE ===
+// === v7.0.0: Haken exportieren / importieren ===
+// Format 1: { app:'Kitly', format:1, exported, completed:{kitsets, files, legacyKitsets},
+// excludedCats:[…], usageWikis:[…] }. Der Import führt zusammen und ersetzt nie: vorhandene
+// Haken bleiben, bei gleichem Schlüssel gewinnt der neuere (touched).
+var TRANSFER_FORMAT = 1;
+function buildTransfer() {
+  return {
+    app: 'Kitly', format: TRANSFER_FORMAT, exported: new Date().toISOString(),
+    completed: { kitsets: completedItems.kitsets, files: completedItems.files, legacyKitsets: completedItems.legacyKitsets },
+    excludedCats: Object.keys(excludedCats), usageWikis: Object.keys(activeUsageWikis)
+  };
+}
+// Führt `data` in `cur` (Form wie completedItems), `cats` und `wikis` zusammen.
+// Prüft jeden Eintrag, weil die Datei von außen kommt. Rückgabe: Zahl neuer Haken.
+function mergeTransfer(cur, data, cats, wikis) {
+  if (!data || data.app !== 'Kitly' || typeof data.format !== 'number') throw new Error(t('transfer.notKitly'));
+  if (data.format > TRANSFER_FORMAT) throw new Error(t('transfer.tooNew'));
+  var isObj = function(o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  var c = isObj(data.completed) ? data.completed : {}, stats = { sets: 0, files: 0 };
+  ['kitsets', 'files'].forEach(function(kind) {
+    if (!isObj(c[kind])) return;
+    Object.keys(c[kind]).forEach(function(k) {
+      var inc = c[kind][k], have = cur[kind][k];
+      if (!isObj(inc)) return;
+      if (have && String(have.touched || '') >= String(inc.touched || '')) return;
+      var clean = { touched: String(inc.touched || '') };
+      if (kind === 'kitsets') clean.files = Array.isArray(inc.files) ? inc.files.filter(function(x) { return typeof x === 'string'; }) : [];
+      else clean.ts = String(inc.ts || '');
+      cur[kind][k] = clean;
+      if (!have) stats[kind === 'kitsets' ? 'sets' : 'files']++;
+    });
+  });
+  if (isObj(c.legacyKitsets)) Object.keys(c.legacyKitsets).forEach(function(k) { cur.legacyKitsets[k] = true; });
+  (Array.isArray(data.excludedCats) ? data.excludedCats : []).forEach(function(x) { if (typeof x === 'string') cats[x] = true; });
+  (Array.isArray(data.usageWikis) ? data.usageWikis : []).forEach(function(x) { if (typeof x === 'string') wikis[x] = true; });
+  return stats;
+}
+function exportCompleted() {
+  var blob = new Blob([JSON.stringify(buildTransfer(), null, 1)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kitly-haken-' + localDay(new Date()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
+function importCompleted(file) {
+  if (!file) return;
+  file.text().then(function(txt) {
+    var stats = mergeTransfer(completedItems, JSON.parse(txt), excludedCats, activeUsageWikis);
+    saveStorage();
+    saveExcludedCats();
+    try { localStorage.setItem('filter_usageWikis', JSON.stringify(Object.keys(activeUsageWikis))); } catch (e) {}
+    populateUsageChips();
+    populateCategoryFilter();
+    if (isDataLoaded) applyFilters(); else { applyCompletedState(); updateStats(); }
+    setNotice(t('transfer.done', stats));
+  }).catch(function(e) { setNotice(t('transfer.failed', { msg: e.message })); });
+}
+
 function toggleShowCompleted() {
   showCompletedItems = !showCompletedItems;
   applyCompletedState();
@@ -5069,6 +5176,9 @@ window.addEventListener('scroll', () => {
   if (scrollTop > lastScrollTop && scrollTop > 50) {
     clearTimeout(scrollTimeout);
     scrollTimeout = setTimeout(collapseHeader, 800);
+  } else if (scrollTop < 50 && !headerExpanded) {
+    clearTimeout(scrollTimeout); // v7.0.0: ganz oben wieder aufklappen
+    expandHeader();
   }
 
   lastScrollTop = scrollTop;
@@ -5146,7 +5256,7 @@ function getLastFetchDay() {
   } catch (e) { return ''; }
 }
 function rememberFetchDay() {
-  try { localStorage.setItem(LAST_FETCH_KEY, new Date().toISOString().slice(0, 10)); } catch (e) {}
+  try { localStorage.setItem(LAST_FETCH_KEY, localDay(new Date())); } catch (e) {}
 }
 function refreshSinceLastVisitButton() {
   var btn = document.getElementById('sinceLastVisitBtn');
@@ -5301,10 +5411,16 @@ function resetFilters() {
   if (isDataLoaded) applyFilters();
 }
 
+// v7.0.0: Datum und Limit melden „change" schon während der Eingabe (Firefox je Feldteil
+// des Datums, je Klick auf die Pfeile). Erst abrufen, wenn 900 ms Ruhe ist.
+var _fetchSoonTimer = null;
+function scheduleFetch() { clearTimeout(_fetchSoonTimer); _fetchSoonTimer = setTimeout(fetchData, 900); }
 function attachFilterListeners() {
   // v6.16.0: Kategorien-Liste (Häkchen) und Suchfeld.
   var catList = document.getElementById('catFilterList');
   if (catList) catList.addEventListener('change', onCategoryToggle);
+  var imp = document.getElementById('importFile');
+  if (imp) imp.addEventListener('change', function() { importCompleted(imp.files[0]); imp.value = ''; });
   var catSearch = document.getElementById('catFilterSearch');
   if (catSearch) catSearch.addEventListener('input', applyCategorySearch);
   // Client-seitige Filter: nur neu rendern.
@@ -5324,7 +5440,7 @@ function attachFilterListeners() {
       elem.addEventListener('change', () => {
         saveFilterValues();
         if (id === 'after') refreshSinceLastVisitButton();
-        if (isDataLoaded) fetchData();
+        if (isDataLoaded) scheduleFetch();
       });
     }
   });
@@ -5367,40 +5483,23 @@ window.addEventListener('load', function() {
 
 // === GlobalUsage Feature ===
 
+// v7.0.0: Verwendung mehrerer Dateien in einem Rutsch, Cache zuerst. Vorher holte die
+// Inline-Zeile jede Datei einzeln (eine Anfrage pro Teil) und las den Cache mit eigenem
+// Code ohne Fehlerbehandlung nach.
+async function fetchUsageForFiles(names) {
+  var out = {}, need = [];
+  names.forEach(function(n) { var c = readUsageCache(n); if (c) out[n] = c; else need.push(n); });
+  if (!need.length) return out;
+  var res = await fetchUsageResolved(need, 0);
+  need.forEach(function(n) {
+    var list = res.usage[n] || res.usage[n.replace(/_/g, ' ')] || res.usage[n.replace(/ /g, '_')] || [];
+    out[n] = list;
+    if (res.done[n]) writeUsageCache(n, list);
+  });
+  return out;
+}
 async function fetchGlobalUsage(filename) {
-  // v5.4.2: Cache-Key-Version erhöht (v2), damit alte, rein globale Einträge
-  // (ohne lokale Commons-Verwendung) nicht weiter ausgeliefert werden.
-  // v6.13.0: einheitlicher, normalisierter Schlüssel (siehe usageCacheKey).
-  const cacheKey = usageCacheKey(filename);
-  const cached = localStorage.getItem(cacheKey);
-
-  if (cached) {
-    try {
-      const data = JSON.parse(cached);
-      if (Date.now() - data.timestamp < USAGE_CACHE_TTL) {
-        return data.usage;
-      }
-    } catch (e) {}
-  }
-
-  // v5.4.2: `prop=globalusage` liefert NUR die Verwendung auf ANDEREN Wikis –
-  // die lokale Commons-Verwendung (Abschnitt "Dateiverwendung", z. B. Galerie-
-  // seiten) fehlt dort. `prop=fileusage` ergänzt genau diese lokalen Seiten.
-  // v6.13.1: derselbe Weg wie im Sammel-Scan – mit Wiederholung, Fehlerprüfung
-  // und Auswertung der Fortsetzung. Vorher fehlte alles drei, und eine Datei mit
-  // mehr als 500 Einbindungen wurde stillschweigend abgeschnitten.
-  // Ein einzelner Titel wird ohnehin nicht weiter geteilt; die Tiefe ist hier egal.
-  const res = await fetchUsageResolved([filename], USAGE_SPLIT_DEPTH);
-  const keys = Object.keys(res.usage);
-  // Lokale Treffer zuerst, danach globale (so baut fetchUsageBatch die Liste).
-  const usage = keys.length ? res.usage[keys[0]] : [];
-
-  // v6.9.0: guarded – ein Quota-Fehler darf einen erfolgreichen Abruf NICHT in einen
-  // abgelehnten Promise (Fehler-Anzeige) verwandeln.
-  // v6.13.0: writeUsageCache stutzt den Cache und warnt sichtbar, statt still zu scheitern.
-  if (res.done[filename]) writeUsageCache(filename, usage);
-
-  return usage;
+  return (await fetchUsageForFiles([filename]))[filename];
 }
 
 // v6.13.2: Fokusverwaltung für die Dialoge. Bisher blieb der Fokus beim Öffnen im
@@ -5536,51 +5635,6 @@ function closeUsageModal() {
 
 
 <script>
-// === Abhak-Buttons anlegen (v6.4.0) ===
-// Fügt Team-/Kitset-/Datei-Checkbuttons hinzu. Klick-Logik + Speicherung liegen
-// zentral im Unified-Storage-System oben (markTeam/Kitset/File...). KEIN eigener Store mehr.
-(function() {
-  // v6.13.2: dieselbe ARIA-Semantik wie die in renderTeams() erzeugten Buttons,
-  // sonst setzt applyCompletedState() aria-checked auf Elemente ohne checkbox-Rolle.
-  function mkBtn(cls) {
-    var b = document.createElement('button');
-    b.className = cls;
-    b.setAttribute('role', 'checkbox');
-    b.setAttribute('aria-checked', 'false');
-    b.setAttribute('aria-label', typeof t === 'function' ? t('aria.markDone') : 'Als erledigt markieren');
-    return b;
-  }
-  function addButtons() {
-    document.querySelectorAll('.team-group').forEach(function(card) {
-      if (card.querySelector('.team-check-btn')) return; // renderTeams liefert ihn i.d.R. schon
-      var header = card.querySelector('.team-header');
-      if (header) header.insertBefore(mkBtn('team-check-btn'), header.firstChild);
-    });
-    document.querySelectorAll('.kitset-card').forEach(function(card) {
-      if (card.querySelector('.kitset-check-btn')) return;
-      var header = card.querySelector('.kitset-header');
-      if (header) header.insertBefore(mkBtn('kitset-check-btn'), header.firstChild);
-    });
-    document.querySelectorAll('.file-card').forEach(function(card) {
-      if (card.querySelector('.check-btn')) return;
-      card.insertBefore(mkBtn('check-btn'), card.firstChild);
-    });
-  }
-  // Buttons nach jedem (Neu-)Rendern nachziehen.
-  // v6.5.1: entprellt – große Renderings lösen viele Mutationen aus; ohne Debounce
-  // liefe addButtons() (inkl. querySelectorAll übers ganze DOM) hunderte Male pro Render.
-  var addButtonsTimer = null;
-  new MutationObserver(function() {
-    if (addButtonsTimer) return;
-    addButtonsTimer = setTimeout(function() { addButtonsTimer = null; addButtons(); }, 100);
-  }).observe(document.body, { childList: true, subtree: true });
-  setTimeout(function() {
-    addButtons();
-    if (typeof applyCompletedState === 'function') applyCompletedState();
-  }, 300);
-})();
-
-
 // ================================================
 // === EVENT HANDLERS v5.2.0 ===
 // ================================================
@@ -5720,24 +5774,6 @@ function setupThumbObserver() {
  * origin=* aktiviert CORS → kein ORB-Blocking von file://.
  * @param {HTMLImageElement[]} imgs
  */
-// v6.8.0: fetch()+json() mit Wiederholung und Backoff. Wirft erst nach allen
-// Versuchen. Verlangt ein `query`-Objekt (fängt Fehler-Antworten mit HTTP 200 ab).
-async function apiFetchJsonRetry(url, tries) {
-  var attempts = tries || 3, lastErr;
-  for (var a = 0; a < attempts; a++) {
-    try {
-      var resp = await fetch(url);
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      var data = await resp.json();
-      if (!data || !data.query) throw new Error('kein query im Ergebnis');
-      return data;
-    } catch (e) {
-      lastErr = e;
-      if (a < attempts - 1) await new Promise(function(r) { setTimeout(r, 400 * (a + 1) * (a + 1)); });
-    }
-  }
-  throw lastErr;
-}
 async function loadThumbnailBatch(imgs) {
   if (!imgs || !imgs.length) return;
 
@@ -5756,23 +5792,14 @@ async function loadThumbnailBatch(imgs) {
     var titlesParam = filenames.map(function(f) { return 'File:' + f; }).join('|');
 
     // MediaWiki API: direkte Thumbnail-URLs abrufen
-    var apiUrl = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      action:     'query',
-      titles:     titlesParam,
-      prop:       'imageinfo',
-      iiprop:     'url',
-      iiurlwidth: String(width),
-      format:     'json',
-      origin:     '*'   // Pflicht für CORS von file:// und anderen Origins
-    });
-
     try {
-      // v6.8.0: Mit Wiederholung (Backoff). Unter Last (z. B. während des
-      // Verwendungs-Scans) kann eine einzelne API-Anfrage scheitern; ohne Retry
+      // v6.8.0/v7.0.0: mit Wiederholung über die gemeinsame Abrufschleife. Ohne Retry
       // landete früher der GANZE 50er-Batch dauerhaft auf „Keine Vorschau".
-      var data = await apiFetchJsonRetry(apiUrl, 3);
+      var data = await mwApi({
+        action: 'query', titles: titlesParam, prop: 'imageinfo',
+        iiprop: 'url', iiurlwidth: String(width)
+      });
 
-      // Normalisierungsmap: API kann Leerzeichen ↔ Unterstriche angleichen
       var normalMap = {};
       if (data.query && data.query.normalized) {
         data.query.normalized.forEach(function(n) {
@@ -5877,7 +5904,7 @@ function checkEmptyState() {
         t('empty.hint') +
       '</div>' +
       '<button onclick="toggleShowCompleted()" ' +
-        'style="padding:10px 24px;background:linear-gradient(135deg,var(--pitch-bright),var(--pitch-highlight));' +
+        'style="padding:10px 24px;background:var(--pitch-bright);' + // v7.0.0: Verlauf endete bei 2,66:1
         'color:#fff;border:2px solid var(--line-white);border-radius:8px;cursor:pointer;' +
         'font-size:15px;font-weight:700">' +
         t('btn.showCompletedPlain') +
@@ -5896,123 +5923,28 @@ function checkEmptyState() {
 	<button class="cl-close" onclick="closeChangelogModal()" aria-label="Close">&#x2715;</button>
 	<h2>&#x26BD; Changelog &mdash; Kitly</h2>
 	<div class="cl-version">
+	  <h3>v7.0.0 &mdash; 2026-12-20 &mdash; &bdquo;Eigenregie&ldquo;</h3>
+	  <ul>
+		<li><strong>No more proxy of our own.</strong> PetScan now sends CORS headers itself, so Kitly queries <code>petscan.toolforge.org</code> directly and the Toolforge proxy <code>kitproxy</code> is no longer needed. As a side effect the namespace parameter <code>ns[6]=1</code> from v6.14.0 now actually reaches PetScan; the proxy used to rebuild the query and dropped it.</li>
+		<li><strong>Export and import of your ticks.</strong> Two new buttons next to &quot;Show completed&quot; save the ticked kit sets and files, the unticked categories and the &quot;hide if used in&quot; countries as a JSON file and read such a file back. Importing merges: existing ticks stay, new ones are added, and where both sides know the same entry the newer one wins. Nothing is ever replaced wholesale. The file carries a format number so later versions can still read it.</li>
+		<li><strong>The date means your local day.</strong> &quot;Date (after)&quot; now starts at 00:00 local time instead of 00:00 UTC, and the default &quot;yesterday&quot; as well as the &quot;since last visit&quot; day come from the local calendar.</li>
+		<li><strong>Commons search: every title search gets the full limit.</strong> With a small limit the first search (kit bodies) used to consume the whole budget, so shorts, socks and sleeves were not searched at all. Each of the five searches now runs up to the limit, and the result is trimmed to the newest files across all of them. The limit warning says &quot;at least as many&quot; accordingly.</li>
+		<li>Fix: <strong>Cancel no longer changes the list.</strong> Cancelling while PetScan results were being checked left the unchecked PetScan rows in place, and they appeared with the next redraw.</li>
+		<li>Fix: <strong>a retrieval started while one is running is no longer dropped.</strong> It cancels the running one and starts afresh, so the list always matches the fields. Date and limit wait 0.9 seconds after the last change before fetching, because Firefox reports every edited part of the date.</li>
+		<li>Fix: <strong>categories of all files are complete.</strong> The category limit applies per request, not per file, the same trap as the usage budget in v6.13.1. Kitly follows the continuation now, and a block that failed is no longer cached as &quot;no categories&quot;, so the category filter works for those files on the next run.</li>
+		<li>The inline &quot;Used in:&quot; line asks for all parts of a kit set in one request instead of one request per file.</li>
+		<li>Accessibility: the football in the title no longer spins; the background drift, the title shimmer and the hint in the collapsed header stop when the system asks for reduced motion. Input fields show a clearly visible focus ring. The &quot;Show completed&quot; button in the empty state has a solid background (5.9:1 instead of down to 2.7:1 in dark mode). The usage buttons carry a label.</li>
+		<li>The collapsed header opens again when you scroll back to the top. Enabling notifications shows its note in the status line instead of a dialog box.</li>
+		<li>Internal: one retry loop for every API call (thumbnails, categories and the German links had their own without <code>Retry-After</code>); the card markup lives in one place and the tick buttons are part of it instead of being added by an observer on the whole page; the statistics line no longer forces a layout per card; the in-tool changelog shows the last two versions; new self-tests <code>test-parser.js</code> and <code>test-transfer.js</code>.</li>
+	  </ul>
+	</div>
+	<div class="cl-version">
 	  <h3>v6.16.0 &mdash; 2026-12-01 &mdash; &bdquo;Aufstellung&ldquo;</h3>
 	  <ul>
 		<li><strong>Hide files by category.</strong> A new <strong>🗂️ Categories</strong> list in the filter panel shows every visible Commons category of the files in the current list, with a count, most frequent first and a search field above it. Untick a category and every file carrying it disappears from the list, for example <em>AFL Sydney football kit templates</em>. A file goes as soon as one of its categories is unticked; files without a visible category always stay. In the kit-set view only the affected part goes, not the whole set.</li>
 		<li><strong>The choice is remembered.</strong> Only the unticked categories are stored, so categories that turn up later are ticked by default. An unticked category that does not occur in the current list stays in it with a count of 0, so it can be switched back on. <strong>Reset filters</strong> ticks all categories again.</li>
 		<li>The categories of all files are fetched in the background after each retrieval, one request per 50 files; the list shows the progress and the files stay usable meanwhile. Categories already fetched in this session are not requested again.</li>
 		<li><strong>German article next to a usage.</strong> In the inline &quot;Used in:&quot; line, a page on another Wikipedia now shows its German counterpart if there is one, for example <em>Reading F.C. (→ 🇩🇪 FC Reading)</em>. Pages without a German article stay as they were.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.15.0 &mdash; 2026-11-16 &mdash; &bdquo;Anzeigetafel&ldquo;</h3>
-	  <ul>
-		<li><strong>A progress bar replaces the plain &quot;Loading data&quot; text.</strong> Below the bouncing ball the overlay now shows the current step (&quot;Step 2 of 3: Categories&quot;), a bar, a detail line (which title search or category, how many files so far, &quot;n of total&quot; while upload dates are checked) and the time elapsed.</li>
-		<li><strong>Estimated time left.</strong> Calculated from elapsed time and progress, shown from about 10&nbsp;% onwards and rounded to 5 seconds; before that the overlay says it is still estimating. It is an estimate, not a measurement: the five title searches have no fixed number of pages (each stops once a page holds nothing new), so the figure can jump early on. The bar is a weighted share across the steps of the chosen source (Commons search, PetScan, or both).</li>
-		<li><strong>Cancel button.</strong> Stops the retrieval at once, including a request still in flight or waiting after a rate limit, and leaves the list from the previous retrieval untouched: no error message, no notification, and the &quot;since last visit&quot; day is not updated. Background work such as the usage scan is not affected.</li>
-		<li>Keyboard: focus moves to the Cancel button while the overlay is open and returns to where it was afterwards. Screen readers announce the step line.</li>
-		<li>Internal: the shared API helper accepts an optional abort signal, and the error handlers that swallow a failure to keep a partial result now let a cancellation through.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.14.0 &mdash; 2026-09-14 &mdash; &bdquo;Nachspielzeit&ldquo;</h3>
-	  <ul>
-		<li><strong>Colours are cached per file version, not per filename.</strong> Replacing a file on Commons with a corrected version left the old colour in place until local storage was cleared. The key now carries the upload timestamp. The previous colour cache (<code>kitColorCache_v1</code>) is removed on first start of this version: it is a pure derived cache, holds nothing you entered, and is rebuilt within seconds. Nothing else in local storage is touched.</li>
-		<li><strong>The usage scan reads its own cache.</strong> It has been writing it since v6.13.0 but never reading it, so every reload fetched everything again even though the data is valid for 24 hours. A second run over the same files now costs no requests at all.</li>
-		<li><strong>The first-upload date of files with more than 50 versions was wrong.</strong> A batch query returns at most 50 versions per file and gives no continuation marker, so the oldest version returned was mistaken for the original upload. Affected files are fetched individually now, which matters for the "hide file updates" filter: those files were classified as new uploads.</li>
-		<li><strong>The category walk stops at the limit.</strong> Each of the eight kit categories used to page through up to 10,000 entries even when the limit was 100. It now stops once the limit is reached; a category is ordered by the time entries were filed, newest first, so what drops out was filed after the limit's worth of other entries in the same category.</li>
-		<li><strong>A batch whose usage list ran into the API budget is split fully.</strong> Until now only files that came back empty were re-fetched. The file at which the budget ran out gets a truncated list rather than an empty one and was waved through as complete. Splitting also goes deep enough to reach individual files, so their result is cached instead of being fetched afresh every time.</li>
-		<li>Fix: long goalkeeper socks (<code>gkhl</code>, <code>gkal</code>, <code>gktl</code>) were not recognised as long, so they showed up alongside the short ones instead of replacing them.</li>
-		<li>Fix: <code>.tif</code>, <code>.tiff</code> and <code>.webp</code> were missing from the filename analysis and from the pattern token of the infobox code, so the extension stayed in the name and broke kit-type and season detection for those files.</li>
-		<li>Fix: clicking "Fetch data" twice no longer starts a second retrieval alongside the first, where whichever finished last won regardless of the filters it started with.</li>
-		<li>Fix: the PetScan query passed the namespace as <code>ns=1</code>, which is not a valid parameter and was ignored. It is <code>ns[6]=1</code> now. Checked live: the result is identical either way, because the kit categories contain practically nothing but files.</li>
-		<li>The statistics line says "completed in total" for the tick counts; they cover everything you have ever ticked, not just the current view.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.13.2 &mdash; 2026-09-14 &mdash; Bug fix</h3>
-	  <ul>
-		<li>Fix: <strong>the error message from a failed retrieval was overwritten immediately.</strong> Since v6.13.1 the redraw ran after the message was set, so all that remained on screen was &bdquo;No teams found&ldquo; instead of the reason. Introduced in v6.13.1, fixed here.</li>
-		<li>Fix: <strong>the post-render timer existed twice.</strong> The wrapper from v5.2 survived alongside the shared timer introduced in v6.13.1, so every redraw scheduled two passes. The wrapper is gone; the five call sites schedule the pass themselves. Introduced in v6.13.1, fixed here.</li>
-		<li>Fix: the <strong>season filter</strong> no longer narrows its own list of options. Picking a season used to remove every other season from the dropdown, so getting back required resetting the filter.</li>
-		<li>Fix: <strong>numbering in the generated infobox code.</strong> Kit parts with a fixed number could collide with automatically numbered ones, which produced two kits sharing a number.</li>
-		<li>Fix: a failed colour analysis is no longer cached. Until now a single failed image load stored an empty colour for that file for the rest of the session.</li>
-		<li>Fix: the kit-set heading no longer runs underneath the tick button, and in light mode links in the card header keep a readable hover colour.</li>
-		<li>Accessibility: the tick buttons carry a label and the checkbox role in every view, the three dialogs announce themselves as dialogs, keep the focus inside while open and hand it back on close, and the version badge is a real button reachable by keyboard.</li>
-		<li>Internal: retries and error handling for all API calls now sit in one place, dead code and 15 unused translation keys removed, several stale comments corrected.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.13.1 &mdash; 2026-09-14 &mdash; Bug fix</h3>
-	  <ul>
-		<li>Fix: <strong>usage figures were wrong and stayed wrong.</strong> The usage query asks for up to 500 entries, but that budget applies <em>per request</em>, not per file. A single heavily used file (<code>File:Kit body.svg</code> has tens of thousands of usages) consumed the whole budget, and every file behind it in the same batch came back with nothing. Kitly then cached that nothing for 24 hours. It now follows the API's continuation, splits a batch that runs into the budget, and caches a file only once its list is provably complete.</li>
-		<li>The usage cache key moves to <code>usage_v3_</code>; the old entries are dropped rather than reused, because they may hold exactly the incomplete data described above. Nothing else in local storage is touched, and no completion data is affected.</li>
-		<li>Fix: <strong>a failing part of the retrieval no longer discards the rest.</strong> If one of the five title searches, the category walk or one of the two sources fails, Kitly keeps what the others delivered and says how much is missing. API errors that Commons returns with HTTP 200 and an error body are now recognised as errors, and only genuinely retryable failures (429, 5xx, network) are retried; <code>Retry-After</code> is respected.</li>
-		<li>Fix: <strong>ticks no longer get lost through the spelling of a filename.</strong> Commons treats <code>Kit body x.png</code> and <code>Kit_body_x.png</code> as the same file; Kitly stored them as two keys, so a tick set in one view could be invisible in another. Both spellings are now read, and unticking clears every variant. Stored data is left untouched.</li>
-		<li>The <strong>&bdquo;Depth&ldquo;</strong> field is gone from the interface. The PetScan category crawl always runs at maximum depth now. The setting had no useful case: the kit-template category tree was already covered in full, so any lower value could only lose hits. The functionality itself is unchanged.</li>
-		<li>Fix: an unparseable date no longer sinks a kit set to the bottom of the list. Invalid dates are ignored for the "newest" date and for sorting.</li>
-		<li>Fix: a season written two ways in filenames (<code>16</code> and <code>2016</code>) produced two groups under one and the same heading. Both land in the same season group now; genuine spans such as <code>1617</code> stay separate.</li>
-		<li>Fix: loosening a filter after a usage scan re-scans the files that were not covered before, instead of showing them with an empty usage list.</li>
-		<li>Fix: a refresh started while a usage scan is still running no longer lets the old scan write its results into the new list.</li>
-		<li>Fix: if a retrieval fails, the list from the previous retrieval is cleared instead of staying on screen underneath the error message.</li>
-		<li>Fix: if the browser refuses the automatic copy of the infobox code (Safari, after the colour analysis), the code now appears in a dialog ready to be copied by hand, instead of only in the console.</li>
-		<li>Fix: in the retrieval panel the data source and the limit sat lower than the date field, because the whole row was aligned to the bottom edge of the &bdquo;Since last visit&ldquo; button. The three fields line up again now, with the button below the date. That button also carried its dark-mode surface into light mode, where it appeared as a grey block with white text.</li>
-		<li>Fix: the hover colour of the view toggle no longer turns the label white on a light background; the tooltips of two filter labels are translated as well.</li>
-		<li>Internal: one shared post-render timer instead of one per render, and filenames containing quotation marks are escaped consistently in the generated markup.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.13.0 &mdash; 2026-09-14 &mdash; &bdquo;Fl&uuml;gelspiel&ldquo;</h3>
-	  <ul>
-		<li>New: a third data source, <strong>Both (Commons + PetScan)</strong>. It runs the Commons search first, then adds everything PetScan knows on top and merges the two by filename. If PetScan fails or is unreachable, the Commons result is still shown, with a note.</li>
-		<li>New: the Commons source no longer relies on the title alone. On top of the five title searches it now walks the <strong>kit categories live</strong> via the Commons API (<code>categorymembers</code>, newest first, bounded by the chosen date), so files whose name breaks the usual scheme are found as well &ndash; without the Toolforge replica. Note: brand-new uploads are often not categorised at all yet, so the title search still carries most of the load.</li>
-		<li>New: a <strong>&bdquo;Since last visit&ldquo;</strong> button below the date field. Kitly remembers the day of your last successful retrieval and sets the date to it on one click. The button only appears when there is something to jump back to.</li>
-		<li>The <strong>usage cache</strong> is now bounded: one key per file instead of up to three spellings, at most 400 entries, oldest pruned first. If local storage runs out anyway, Kitly says so visibly instead of failing silently.</li>
-		<li>Fix: in the <strong>Kit sets</strong> view, a kit set containing both short and long socks now shows only the long ones, the same way the Teams view has always done.</li>
-		<li>Fix: switching the language now also relabels the <strong>Season</strong> and <strong>Kit type</strong> dropdowns instead of leaving them in the previous language.</li>
-		<li>Fix: the changelog and usage dialogs used two undefined colour variables, which could leave white text on a white background in light mode.</li>
-		<li>Fix: a ticked team button showed <strong>two check marks</strong>, and it ignored the theme setting in dark mode because it read the operating-system preference directly.</li>
-		<li>Fix: the filter panel could cut off its content on short windows; it now scrolls.</li>
-		<li>Internal: filename analysis is cached per retrieval instead of running repeatedly for the same file, and reading the controls no longer changes the date field as a side effect.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.12.1 &mdash; 2026-09-14 &mdash; Bug fix</h3>
-	  <ul>
-		<li>Fix: the file meta line showed <code>undefined Bytes</code> for the Commons source, which does not deliver a file size the way PetScan does. The size now comes from the <code>imageinfo</code> query and is left out entirely when it is unknown.</li>
-		<li>Fix: the limit warning fired almost every time with the Commons source. It compared the number of search hits scanned against the limit instead of the number of files actually kept.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.12.0 &mdash; 2026-09-14 &mdash; &bdquo;Doppelpass&ldquo;</h3>
-	  <ul>
-		<li>New: <strong>selectable data source</strong> under &bdquo;Data retrieval&ldquo;. <strong>Commons search (live)</strong> is the new default and queries the Commons API directly, so it always sees today's uploads. <strong>PetScan (categories)</strong> is still available and still finds kit parts whose filename breaks the usual scheme, but it reads a Toolforge database replica: while that replica lags, PetScan returns nothing for the most recent days, which is why Kitly appeared to stop finding new kits. The Commons source matches on the title (<code>Kit body/shorts/socks/left arm/right arm</code>) and therefore reports new files reliably, new versions of older files only incidentally.</li>
-		<li>New: a <strong>warning when the source looks stale</strong>. If the newest hit is more than a day behind, Kitly now says so instead of just showing an empty list.</li>
-		<li>Fix: <strong>ticking a team no longer hides its future kits</strong>. The team tick was stored under the club name alone, without a season, so once &bdquo;Chelsea&ldquo; was ticked every Chelsea kit of every later season stayed hidden, including files that did not exist at the time. Team state is now derived from its kit sets.</li>
-		<li>Fix: <strong>a tick in the Teams view and in the Kit sets view is now the same tick.</strong> The two views used different key formats for the same kit set.</li>
-		<li>New: a ticked kit set <strong>reopens when a new part appears</strong>, and a ticked file reopens when a new version is uploaded.</li>
-		<li>Data migration: completion data moves from <code>kitStorage_v5</code> to <code>kitStorage_v6</code> on first start. Kit-set and file ticks are carried over, team ticks are dissolved into their files. Nothing is deleted; the previous state is kept under <code>kitStorage_v5_backup</code> and the result is reported once in the header.</li>
-		<li>Robustness: Commons API calls now retry with backoff on HTTP 429/5xx instead of silently losing part of the result.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.11.1 &mdash; 2026-09-01 &mdash; Bug fix</h3>
-	  <ul>
-		<li>Fix: the second Copa Libertadores spelling with a <code>_wc_la</code> suffix, e.g. <code>Kit_body_corinthians13H_wc_la.png</code>, is now parsed correctly &ndash; team &bdquo;Corinthians&ldquo;, season &bdquo;2013&ldquo;, type &bdquo;Copa Libertadores home&ldquo; &ndash; instead of team &bdquo;Corinthians13H_wc&ldquo; with no season. Role <code>H</code>/<code>A</code>/<code>T</code> optional (defaults to home).</li>
-		<li>New: a <strong>warning when the result limit is reached</strong>. If PetScan returns exactly as many hits as the limit allows, further files in the period were silently cut off &ndash; Kitly now says so and suggests raising the limit or narrowing the date range.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.11.0 &mdash; 2026-08-31 &mdash; Search notifications</h3>
-	  <ul>
-		<li>New: optional <strong>notification when a refresh finishes</strong>. Enable it with the 🔔 button in the header. Where the browser allows it you get a real desktop notification; as a permission-free fallback that works everywhere (including local <code>file://</code> and other tabs) the <strong>browser-tab title flashes</strong> „✅ Kitly“ until you return. Reports how many new kit files were found.</li>
-		<li>Polish: the „Loading data…“ overlay now has a small animation – a bouncing, rolling football with animated dots.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.10.3 &mdash; 2026-08-31 &mdash; Transparent kit type</h3>
-	  <ul>
-		<li>New: the <code>tr</code> kit-type suffix, e.g. <code>Kit_body_kashima26tr.png</code>, is now labelled &bdquo;Transparent&ldquo; (team &bdquo;Kashima&ldquo;, season &bdquo;2026&ldquo;) instead of the raw code &bdquo;tr&ldquo;.</li>
 	  </ul>
 	</div>
 	<div class="cl-more"><a href="https://github.com/V-Toll/Kitly/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-de="Vollständiger Changelog auf GitHub →" data-en="Full changelog on GitHub →">Full changelog on GitHub →</a></div>
