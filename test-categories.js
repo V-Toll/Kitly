@@ -1,4 +1,4 @@
-// Selbsttest für Kitly v6.16.0: Kategorien-Filter und deutsche Sprachlinks.
+// Selbsttest für Kitly v6.16.0 (v7.0.1 angepasst): Kategorien-Filter und deutsche Sprachlinks.
 // Aufruf: node test-categories.js   (liest Kitly.html aus demselben Ordner)
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 
@@ -9,7 +9,7 @@ const cut = (from, to) => {
   return html.slice(a, b);
 };
 // Die echten Funktionen aus der Datei, nicht nachgebaute Kopien.
-const code = cut('var deLinkCache = {};', 'async function scanAllCategories()');
+const code = cut('function normTitle', 'function isTrikotTeil') + cut('var deLinkCache = {};', 'async function scanAllCategories()');
 const ctx = { categoryCache: {}, localStorage: { getItem: () => null, setItem: () => {} }, console };
 vm.createContext(ctx);
 vm.runInContext(code, ctx);

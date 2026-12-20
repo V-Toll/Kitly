@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Ziele (v6.15.0 festgehalten, v7.0.0 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
+  <!-- Ziele (v6.15.0 festgehalten, v7.0.1 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
        Datei per Doppelklick geöffnet (file://). Oberfläche zweisprachig DE/EN (I18N unten).
        Optik: die vorhandene „Pitch"-Palette, hell/dunkel über die CSS-Variablen. -->
   <!-- Favicon v3.4.0 - Zentriertes Trikot mit Checkmark -->
@@ -49,17 +49,10 @@
     }
 
     
-    /* Header */
-    header {
-      position: relative;
-      padding: 15px 20px;
-      background: linear-gradient(135deg, var(--pitch-shadow), var(--pitch-dark));
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 3px solid var(--line-white);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    }
+    /* v7.0.1: Abstand für den klebenden Kopf beim Scrollen zu einem fokussierten Element.
+       Die frühere zweite header-Regel an dieser Stelle wurde weiter unten vollständig
+       überschrieben und ist entfallen. */
+    html { scroll-padding-top: calc(var(--header-h, 0px) + 8px); }
 
     h1 {
       margin: 0 0 12px;
@@ -340,7 +333,7 @@
     }
 
     header.collapsed .title-badge {
-      font-size: 9px;
+      font-size: 11px;
       padding: 2px 6px;
     }
 
@@ -1457,7 +1450,7 @@
   <h1>
     <span class="title-icon">⚽</span>
     <span class="title-main">Kitly</span>
-    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v7.0.0</button>
+    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v7.0.1</button>
   </h1>
   
   <div class="header-actions">
@@ -1479,7 +1472,7 @@
           <div>
             <!-- v6.12.0: Datenquelle umschaltbar. Commons-Suche fragt die
                  Live-API direkt ab, PetScan geht über die Toolforge-Replik. -->
-            <label data-de="🛰️ Datenquelle" data-en="🛰️ Data source">🛰️ Data source</label>
+            <label for="dataSource" data-de="🛰️ Datenquelle" data-en="🛰️ Data source">🛰️ Data source</label>
             <select id="dataSource">
               <option value="commons" data-de="Commons-Suche (live)" data-en="Commons search (live)">Commons search (live)</option>
               <option value="petscan" data-de="PetScan (Kategorien)" data-en="PetScan (categories)">PetScan (categories)</option>
@@ -1488,14 +1481,14 @@
             </select>
           </div>
           <div>
-            <label data-de="📅 Datum (nach)" data-en="📅 Date (after)">📅 Date (after)</label>
+            <label for="after" data-de="📅 Datum (nach)" data-en="📅 Date (after)">📅 Date (after)</label>
             <input type="date" id="after">
             <!-- v6.13.0: setzt das Datum auf den letzten erfolgreichen Abruf. -->
             <button type="button" id="sinceLastVisitBtn" class="since-btn" hidden
                     data-de="⏱️ Seit dem letzten Besuch" data-en="⏱️ Since last visit">⏱️ Since last visit</button>
           </div>
           <div>
-            <label data-de="🔢 Limit" data-en="🔢 Limit">🔢 Limit</label>
+            <label for="limit" data-de="🔢 Limit" data-en="🔢 Limit">🔢 Limit</label>
             <input type="number" id="limit" value="1000" min="1" max="10000">
           </div>
           <!-- v6.13.1: Das Feld „Tiefe" ist entfallen. Der Kategorienlauf von
@@ -1508,13 +1501,13 @@
         <legend data-de="🔎 Filter" data-en="🔎 Filter">🔎 Filter</legend>
         <div class="filter-grid">
           <div>
-            <label data-de="⚽ Saison" data-en="⚽ Season">⚽ Season</label>
+            <label for="seasonFilter" data-de="⚽ Saison" data-en="⚽ Season">⚽ Season</label>
             <select id="seasonFilter">
               <option value="" data-de="Alle Saisons" data-en="All seasons">All seasons</option>
             </select>
           </div>
           <div>
-            <label data-de="👕 Trikottyp" data-en="👕 Kit type">👕 Kit type</label>
+            <label for="kitTypeFilter" data-de="👕 Trikottyp" data-en="👕 Kit type">👕 Kit type</label>
             <select id="kitTypeFilter">
               <option value="" data-de="Alle Trikottypen" data-en="All kit types">All kit types</option>
             </select>
@@ -1536,8 +1529,8 @@
             <span data-de="Verwendung einblenden" data-en="Show usage inline">Show usage inline</span>
           </label>
           <div class="uf-row">
-            <label data-de="🌍 Ausblenden, wenn verwendet in" data-en="🌍 Hide if already used in">🌍 Hide if already used in</label>
-            <div id="usageFilterChips" class="usage-filter-chips">
+            <label id="usageFilterLabel" data-de="🌍 Ausblenden, wenn verwendet in" data-en="🌍 Hide if already used in">🌍 Hide if already used in</label>
+            <div id="usageFilterChips" class="usage-filter-chips" role="group" aria-labelledby="usageFilterLabel">
               <button type="button" id="usageFilterLoad" class="uf-load" onclick="loadUsageCountries()">🌍 <span data-de="Länder laden" data-en="Load countries">Load countries</span></button>
             </div>
           </div>
@@ -1555,7 +1548,7 @@
         <legend data-de="🖥️ Darstellung" data-en="🖥️ Display">🖥️ Display</legend>
         <div class="filter-grid">
           <div>
-            <label data-de="👁️ Ansicht" data-en="👁️ View">👁️ View</label>
+            <label for="viewMode" data-de="👁️ Ansicht" data-en="👁️ View">👁️ View</label>
             <select id="viewMode">
               <option value="teams" data-de="Teams" data-en="Teams">Teams</option>
               <option value="kitsets" data-de="Trikotsets" data-en="Kit sets">Kit sets</option>
@@ -1563,7 +1556,7 @@
             </select>
           </div>
           <div>
-            <label data-de="🖼️ Thumb-Breite" data-en="🖼️ Thumb width">🖼️ Thumb width</label>
+            <label for="width" data-de="🖼️ Thumb-Breite" data-en="🖼️ Thumb width">🖼️ Thumb width</label>
             <input type="number" id="width" value="120" min="50">
           </div>
         </div>
@@ -1641,11 +1634,12 @@ var I18N = {
     "cats.none": "Keine Kategorien gefunden.",
     "cats.summary": "{n} Kategorien, {off} ausgeblendet. Häkchen weg = Dateien mit dieser Kategorie ausblenden.",
     "cats.search": "Kategorien durchsuchen",
+    "cats.gaps": "{n} Dateien ohne Kategoriedaten (Abruf fehlgeschlagen, der nächste Abruf versucht es erneut).",
     "usage.inlineNone": "Noch nicht verwendet",
     "usage.inlineLoading": "Verwendung wird geladen…",
     "usage.scanning": "Prüfe Verwendung … {n}/{total}",
     "usage.filterNone": "Keine Verwendungen gefunden.",
-    "notice.proxyUrl": "PetScan-Abfrage: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">öffnen</a> — bitte warten…",
+    "notice.petscanUrl": "PetScan-Abfrage: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">öffnen</a> — bitte warten…",
     "notify.on": "An", "notify.off": "Aus",
     "notify.btnTitle": "Benachrichtigen, wenn die Suche fertig ist",
     "notify.heading": "Kitly — Suche abgeschlossen",
@@ -1754,11 +1748,12 @@ var I18N = {
     "cats.none": "No categories found.",
     "cats.summary": "{n} categories, {off} hidden. Untick to hide files in that category.",
     "cats.search": "Search categories",
+    "cats.gaps": "{n} files without category data (request failed; the next retrieval tries again).",
     "usage.inlineNone": "Not used yet",
     "usage.inlineLoading": "Loading usage…",
     "usage.scanning": "Checking usage … {n}/{total}",
     "usage.filterNone": "No usages found.",
-    "notice.proxyUrl": "PetScan query: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">open</a> — please wait…",
+    "notice.petscanUrl": "PetScan query: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">open</a> — please wait…",
     "notify.on": "On", "notify.off": "Off",
     "notify.btnTitle": "Notify when the search is done",
     "notify.heading": "Kitly — search complete",
@@ -1931,26 +1926,24 @@ function applyLanguage() {
   var ll = document.getElementById('langLabel');
   if (ll) ll.textContent = currentLang.toUpperCase();
   updateThemeButton();
-  if (typeof updateNotifyButton === 'function') updateNotifyButton();
-  if (typeof updateLimitWarning === 'function') updateLimitWarning();
+  updateNotifyButton();
+  updateLimitWarning();
   // Dynamische Inhalte neu aufbauen, wenn schon Daten geladen sind.
   // v6.13.0: Auch die Dropdowns neu befüllen, sonst bleiben „Keine Saison" und die
   // Trikottyp-Namen nach dem Sprachwechsel in der alten Sprache stehen.
-  if (typeof isDataLoaded !== 'undefined' && isDataLoaded) {
-    if (typeof populateSeasonFilter === 'function') populateSeasonFilter();
-    if (typeof populateKitTypeFilter === 'function') populateKitTypeFilter();
-  }
-  if (typeof isDataLoaded !== 'undefined' && isDataLoaded && typeof renderFiles === 'function') {
+  if (isDataLoaded) {
+    populateSeasonFilter();
+    populateKitTypeFilter();
     renderFiles();
     // v6.13.2: Nachlauf selbst anstoßen. Bis hierher erledigte das ein Wrapper um
     // window.renderFiles, der bei JEDEM Render einen eigenen Timer startete.
-    if (typeof schedulePostRender === 'function') schedulePostRender();
+    schedulePostRender();
   }
-  if (typeof updateStats === 'function') updateStats();
-  if (typeof refreshCompletedToggleLabel === 'function') refreshCompletedToggleLabel();
-  if (typeof populateUsageChips === 'function') populateUsageChips();
-  if (typeof populateCategoryFilter === 'function') populateCategoryFilter();
-  if (typeof refreshSinceLastVisitButton === 'function') refreshSinceLastVisitButton();
+  updateStats();
+  refreshCompletedToggleLabel();
+  populateUsageChips();
+  populateCategoryFilter();
+  refreshSinceLastVisitButton();
   // v6.13.0: sichtbare Cache-Warnung in der neuen Sprache nachziehen.
   var cw = document.getElementById('cacheWarning');
   if (cw && !cw.hidden) cw.textContent = t('warn.usageCacheFull');
@@ -2109,12 +2102,20 @@ function ensureAfterDefault() {
 // konnte nur Treffer verlieren. Die Funktion bleibt, nur einstellbar ist sie
 // nicht mehr.
 var PETSCAN_DEPTH = 100;
+// v7.0.1: Das Limit gilt jetzt auch im Code, nicht nur als max-Attribut im HTML. Bis
+// v6.16.0 hat der kitproxy auf 10000 begrenzt; seit PetScan direkt läuft, ging jede
+// eingetippte Zahl ungeprüft an PetScan und an die fünf Commons-Titelsuchen.
+var LIMIT_MAX = 10000;
+function clampLimit(v) {
+  var n = parseInt(v, 10);
+  return n > 0 ? Math.min(LIMIT_MAX, n) : 1000;
+}
 
 function readControls() {
   return {
 	dataSource: (function(){ var el = document.getElementById("dataSource"); return (el && el.value) || 'commons'; })(),
 	after: document.getElementById("after").value,
-	limit: document.getElementById("limit").value,
+	limit: clampLimit(document.getElementById("limit").value),
 	depth: PETSCAN_DEPTH,
 	width: document.getElementById("width").value,
 	filterTrikotTeile: document.getElementById("filterTrikotTeile").checked,
@@ -2122,13 +2123,8 @@ function readControls() {
 	showUsage: (function(){ var el = document.getElementById("filterShowUsage"); return el ? el.checked : true; })(),
 	seasonFilter: document.getElementById("seasonFilter").value,
 	viewMode: document.getElementById("viewMode").value,
-	kitTypeFilters: getSelectedKitTypes()
+	kitType: document.getElementById("kitTypeFilter").value
   };
-}
-function getSelectedKitTypes() {
-  const select = document.getElementById('kitTypeFilter');
-  if (!select || !select.value) return [];
-  return [select.value];
 }
 var _loadingPrevFocus = null;
 function showLoading(on) {
@@ -2250,7 +2246,7 @@ function setLimitWarning(rawCount, limit) {
 function setNotice(text, link) {
   const n = document.getElementById("notice");
   if (link) {
-	n.innerHTML = t('notice.proxyUrl', { link: link });
+	n.innerHTML = t('notice.petscanUrl', { link: link });
   } else {
 	n.textContent = text;
   }
@@ -2259,7 +2255,7 @@ function setNotice(text, link) {
  * v6.13.2 – Gemeinsame Abrufschleife für alle JSON-Endpunkte.
  * Wiederholt bei Netzfehler, HTTP 429 und 5xx mit steigender Wartezeit und
  * respektiert Retry-After. Vorher hatte nur mwApi() diese Logik; der PetScan-Pfad
- * über fetchJSON() brach beim ersten Schluckauf ab.
+ * brach beim ersten Schluckauf ab.
  * @param {string} url
  * @param {boolean} [mwErrors] true = {"error":…} im Body als Fehler werten (MediaWiki)
  * @param {AbortSignal} [signal] v6.15.0: Abbruch durch den Nutzer; wird nie wiederholt
@@ -2296,7 +2292,6 @@ async function fetchJsonRetry(url, mwErrors, signal) {
     });
   }
 }
-async function fetchJSON(url, signal) { return fetchJsonRetry(url, false, signal); }
 // v6.0.1: Echte Commons-Datei? PetScan liefert gelegentlich Nicht-Dateien
 // (z. B. Kategorien wie "Football_kit_body/VARAMAN_specific_patterns"). Solche
 // Einträge haben KEINE Bild-Endung und keinen Datei-Namensraum -> aussortieren.
@@ -2307,6 +2302,12 @@ function isCommonsFile(title) {
   // unten sortiert Kategorien/Nicht-Dateien ohnehin aus.
   return /\.(png|jpe?g|gif|svg|tiff?|webp)$/i.test(title);  // muss echte Mediendatei sein
 }
+// v7.0.1: Eine Schreibweise für Dateinamen: Leerzeichen statt Unterstrich, wie die API
+// sie liefert. fetchData() normalisiert jede Ergebnisliste einmal, alle Caches und
+// Nachschlagetabellen speichern und lesen über diese Funktion. Vorher stand an rund
+// acht Stellen ein dreifaches Nachschlagen (Original, mit _ und mit Leerzeichen).
+// Gespeicherte Haken aus älteren Versionen liest fileKeyVariants() weiterhin tolerant.
+function normTitle(s) { return String(s == null ? '' : s).replace(/_/g, ' '); }
 function isTrikotTeil(filename) {
   if (filename.startsWith('Category:')) return false;
   const trikotTeile = ["body", "left arm", "left_arm", "right arm", "right_arm", "shorts", "socks"];
@@ -2619,8 +2620,8 @@ function getBaseFilteredFiles(opts) {
 	if (ctrl.seasonFilter === 'keine') filtered = filtered.filter(function(f) { return extractSeasons(f.title).length === 0; });
 	else filtered = filtered.filter(function(f) { return extractSeasons(f.title).indexOf(ctrl.seasonFilter) !== -1; });
   }
-  if (!(opts && opts.skipKitType) && ctrl.kitTypeFilters && ctrl.kitTypeFilters.length > 0) {
-	filtered = filtered.filter(function(f) { var a = analyzeKitFilename(f.title); var t = normKitType(a.kit_type); return t && ctrl.kitTypeFilters.indexOf(t) !== -1; });
+  if (!(opts && opts.skipKitType) && ctrl.kitType) {
+	filtered = filtered.filter(function(f) { return normKitType(analyzeKitFilename(f.title).kit_type) === ctrl.kitType; });
   }
   return filtered;
 }
@@ -2631,7 +2632,7 @@ function getFilteredFiles() {
   var activeKeys = Object.keys(activeUsageWikis);
   if (activeKeys.length && usageScanDone) {
     filtered = filtered.filter(function(f) {
-      var wikis = usageWikiMap[f.title] || usageWikiMap[f.title.replace(/_/g, ' ')] || usageWikiMap[f.title.replace(/ /g, '_')];
+      var wikis = usageWikiMap[normTitle(f.title)];
       if (!wikis) return true; // unbekannt/ungescannt -> behalten
       for (var i = 0; i < activeKeys.length; i++) { if (wikis[activeKeys[i]]) return false; }
       return true;
@@ -2666,6 +2667,8 @@ function populateSeasonFilter() {
   sortedSeasons.forEach(function(season) { var o = document.createElement('option'); o.value = season; o.textContent = season + " (" + seasonCounts[season] + ")"; select.appendChild(o); });
   if (currentValue && [].slice.call(select.options).some(function(opt) { return opt.value === currentValue; })) select.value = currentValue;
 }
+// Reihenfolge der Trikottypen in Dropdown und Teams-Ansicht (v7.0.1: vorher zweimal im Code).
+var KIT_TYPE_ORDER = { h: 1, a: 2, t: 3, gkh: 4, gka: 5, gkt: 6, gk: 7, gkd: 7 };
 function populateKitTypeFilter() {
   var select = document.getElementById('kitTypeFilter');
   if (!select) return;
@@ -2683,7 +2686,7 @@ function populateKitTypeFilter() {
   // v6.4.0: aktueller Wert bzw. gespeicherter Wert (Persistenz über Reload).
   var currentValue = select.value || localStorage.getItem('filter_kitType') || '';
   select.innerHTML = '<option value="">' + t('filter.allKitTypes') + '</option>';
-  Object.keys(kitTypeCounts).sort(function(a, b) { var p = { h: 1, a: 2, t: 3, gkh: 4, gka: 5, gkt: 6, gk: 7 }; return (p[a] || 999) - (p[b] || 999) || a.localeCompare(b); }).forEach(function(kitType) {
+  Object.keys(kitTypeCounts).sort(function(a, b) { return (KIT_TYPE_ORDER[a] || 999) - (KIT_TYPE_ORDER[b] || 999) || a.localeCompare(b); }).forEach(function(kitType) {
 	var o = document.createElement('option'); o.value = kitType; o.textContent = (kitTypeName(kitType) || kitType) + " (" + kitTypeCounts[kitType] + ")"; select.appendChild(o);
   });
   if (currentValue && [].slice.call(select.options).some(function(opt) { return opt.value === currentValue; })) select.value = currentValue;
@@ -2806,7 +2809,6 @@ function renderTeams() {
   if (teams.length === 0) { setNotice(isDataLoaded ? t('notice.noTeamsFiltered') : t('notice.noTeamsFound')); return; }
   setNotice(tp('notice.teamsFound', teams.length));
   var showUsage = readControls().showUsage; // v6.8.0: Inline-Verwendung pro Kitset
-  var kitTypeOrder = { h: 1, a: 2, t: 3, gkh: 4, gka: 5, gkt: 6, gk: 7, gkd: 7 };
   function seasonLabel(code) {
     if (!code) return t('season.none');
     var label = formatSeasonLabel(code);
@@ -2828,7 +2830,7 @@ function renderTeams() {
       // Kitsets sortieren statt über den Objektschlüssel.
       var setKeys = Object.keys(sg.kitsets).sort(function(a, b) {
         var ka = sg.kitsets[a].kit_type || 'unknown', kb = sg.kitsets[b].kit_type || 'unknown';
-        return (kitTypeOrder[ka] || 999) - (kitTypeOrder[kb] || 999) || ka.localeCompare(kb) || a.localeCompare(b);
+        return (KIT_TYPE_ORDER[ka] || 999) - (KIT_TYPE_ORDER[kb] || 999) || ka.localeCompare(kb) || a.localeCompare(b);
       });
       var kitsetsHtml = setKeys.map(function(sid) {
         var k = sg.kitsets[sid], kt = k.kit_type || 'unknown';
@@ -2908,13 +2910,13 @@ function rebuildUploadTsIndex() {
   if (typeof allFiles === 'undefined' || !Array.isArray(allFiles)) return;
   allFiles.forEach(function(f) {
     if (!f || !f.title) return;
-    kitUploadTsIndex[String(f.title).replace(/_/g, ' ')] = String(f.uploadTs || f.touched || '');
+    kitUploadTsIndex[normTitle(f.title)] = String(f.uploadTs || f.touched || '');
   });
 }
 function kitColorKey(fn) {
   if (!kitUploadTsIndex) rebuildUploadTsIndex();
-  var ts = kitUploadTsIndex[String(fn).replace(/_/g, ' ')] || '';
-  return ts ? fn + '|' + ts : fn;
+  var n = normTitle(fn), ts = kitUploadTsIndex[n] || '';
+  return ts ? n + '|' + ts : n;
 }
 function saveKitColorCache() {
   if (_kitColorSaveTimer) return;              // entprellt: max. 1 Schreibvorgang/800ms
@@ -2954,7 +2956,7 @@ var usageCacheWarned = false;
 // Ein Schlüssel je Datei: die API liefert denselben Namen mal mit Unterstrich,
 // mal mit Leerzeichen. Vorher landeten dadurch bis zu drei Kopien im Speicher.
 function usageCacheKey(name) {
-  return USAGE_CACHE_PREFIX + String(name).replace(/_/g, ' ');
+  return USAGE_CACHE_PREFIX + normTitle(name);
 }
 
 // v6.14.0: Lesezugriff auf den Cache, bisher nur in fetchGlobalUsage inline vorhanden.
@@ -3111,7 +3113,7 @@ async function kitPartColor(fn, urlMap) {
   // gemerkt, das ist ein gültiges Ergebnis und kein Fehler.
   if (!url) return null;
   try {
-    var img = await ciLoadImage(ciOriginalUrl(url));
+    var img = await ciLoadImage(url); // iiprop=url ohne iiurlwidth = bereits das Original
     var c = ciModeColor(img);
     kitColorCache[ck] = c ? ciRgbToHex(c.r, c.g, c.b) : null;
   } catch (e) {
@@ -3233,7 +3235,7 @@ function setupUsageObserver() {
 // (CC-Zero, Self-published work, SDC-Tracking …) wären reines Rauschen. Session-Cache.
 var categoryCache = {}; // Dateiname -> [Kategorienamen]
 async function fetchCategoriesForFiles(files) {
-  var need = files.filter(function(f) { return !(f in categoryCache); });
+  var need = files.filter(function(f) { return !(normTitle(f) in categoryCache); });
   for (var i = 0; i < need.length; i += 50) {
     var batch = need.slice(i, i + 50);
     // v7.0.0: cllimit gilt pro Anfrage, nicht pro Datei (derselbe Fehler wie v6.13.1 bei
@@ -3259,9 +3261,7 @@ async function fetchCategoriesForFiles(files) {
       if (cont) throw new Error('Kategorien unvollständig');
       Object.keys(lists).forEach(function(full) {
         [full, from[full]].forEach(function(v) {
-          if (!v) return;
-          var name = v.replace(/^File:/, '');
-          categoryCache[name] = categoryCache[name.replace(/ /g, '_')] = categoryCache[name.replace(/_/g, ' ')] = lists[full];
+          if (v) categoryCache[normTitle(v.replace(/^File:/, ''))] = lists[full];
         });
       });
     } catch (e) { console.warn('[Kategorien] Block nicht geladen:', e); }
@@ -3269,7 +3269,7 @@ async function fetchCategoriesForFiles(files) {
   // Union über alle Teile des Kitsets, dedupliziert, Reihenfolge erhalten.
   var seen = {}, out = [];
   files.forEach(function(f) {
-    var list = categoryCache[f] || categoryCache[f.replace(/_/g, ' ')] || categoryCache[f.replace(/ /g, '_')] || [];
+    var list = categoryCache[normTitle(f)] || [];
     list.forEach(function(c) { if (!seen[c]) { seen[c] = 1; out.push(c); } });
   });
   return out;
@@ -3281,7 +3281,6 @@ function fillKitsetUsage(el) {
                 .map(function(c) { return c.getAttribute('data-file'); })
                 .filter(Boolean);
   if (!files.length) { el.innerHTML = ''; return; }
-  var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
   el.innerHTML = '<span class="ku-info">' + t('usage.inlineLoading') + '</span>';
   Promise.all([
     fetchUsageForFiles(files).then(function(m) { return files.map(function(f) { return m[f]; }); }).catch(function() { return []; }),
@@ -3307,10 +3306,10 @@ function fillKitsetUsage(el) {
         var links = pages.map(function(u) {
           var de = deLinkOf(u);
           var deHtml = de ? ' <span class="ku-item ku-de">(→ ' + usageWikiMarker('de.wikipedia.org')
-               + '<a href="' + esc('https://de.wikipedia.org/wiki/' + encodeURIComponent(de.replace(/ /g, '_')))
-               + '" target="_blank" rel="noopener noreferrer" lang="de">' + esc(de) + '</a>)</span>' : '';
+               + '<a href="' + usageEscAttr('https://de.wikipedia.org/wiki/' + encodeURIComponent(de.replace(/ /g, '_')))
+               + '" target="_blank" rel="noopener noreferrer" lang="de">' + usageEscAttr(de) + '</a>)</span>' : '';
           return '<span class="ku-item">' + usageWikiMarker(u.wiki)
-               + '<a href="' + esc(u.url) + '" target="_blank" rel="noopener noreferrer">' + esc(u.title.replace(/_/g, ' ')) + '</a></span>' + deHtml;
+               + '<a href="' + usageEscAttr(u.url) + '" target="_blank" rel="noopener noreferrer">' + usageEscAttr(u.title.replace(/_/g, ' ')) + '</a></span>' + deHtml;
         }).join(', ');
         usageHtml = '<span class="ku-label">📊 ' + t('usage.inlineLabel') + '</span> ' + links;
       }
@@ -3319,7 +3318,7 @@ function fillKitsetUsage(el) {
       if (cats && cats.length) {
         var catLinks = cats.map(function(c) {
           var href = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(('Category:' + c).replace(/ /g, '_'));
-          return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(c) + '</a>';
+          return '<a href="' + usageEscAttr(href) + '" target="_blank" rel="noopener noreferrer">' + usageEscAttr(c) + '</a>';
         }).join(', ');
         html += '<div class="ku-row ku-cats-row"><span class="ku-label">🗂️ ' + t('usage.catsLabel') + '</span> ' + catLinks + '</div>';
       }
@@ -3386,6 +3385,7 @@ var excludedCats = {};       // Kategoriename -> true: Dateien mit dieser Katego
 var catScanDone = false;     // Kategorien der aktuellen Ergebnisliste vollständig geladen?
 var catScanGen = 0;          // nur der jüngste Lauf darf schreiben
 var catScanProgress = null;  // { n, total } während des Laufs
+var catScanGaps = 0;         // v7.0.1: Dateien, deren Kategorien nicht geladen werden konnten
 function loadExcludedCats() {
   excludedCats = {};
   try {
@@ -3397,7 +3397,7 @@ function saveExcludedCats() {
   try { localStorage.setItem(EXCLUDED_CATS_KEY, JSON.stringify(Object.keys(excludedCats))); } catch (e) {}
 }
 function catsOf(title) {
-  return categoryCache[title] || categoryCache[title.replace(/_/g, ' ')] || categoryCache[title.replace(/ /g, '_')];
+  return categoryCache[normTitle(title)];
 }
 // Ausblenden, sobald die Datei EINE abgewählte Kategorie trägt. Unbekannt -> behalten.
 function isExcludedByCategory(title) {
@@ -3417,7 +3417,7 @@ function buildCategoryList(files) {
 }
 async function scanAllCategories() {
   var myGen = ++catScanGen;
-  catScanDone = false;
+  catScanDone = false; catScanGaps = 0;
   var titles = allFiles.map(function(f) { return f.title; });
   for (var i = 0; i < titles.length; i += 50) {
     if (myGen !== catScanGen) return;
@@ -3427,8 +3427,19 @@ async function scanAllCategories() {
   }
   if (myGen !== catScanGen) return;
   catScanDone = true; catScanProgress = null;
+  catScanGaps = countCategoryGaps(titles);
   populateCategoryFilter();
   if (Object.keys(excludedCats).length) { renderFiles(); schedulePostRender(); }
+}
+// v7.0.1: Ein gescheiterter Block landete bisher nur in der Konsole, die Statuszeile
+// meldete trotzdem „fertig". Erfolgreich geholte Dateien stehen immer im Cache (auch mit
+// leerer Liste), fehlende sind also genau die gescheiterten.
+function countCategoryGaps(titles) {
+  return titles.filter(function(title) { return !catsOf(title); }).length;
+}
+function categorySummary(n) {
+  return t('cats.summary', { n: n, off: Object.keys(excludedCats).length })
+    + (catScanGaps ? ' ' + t('cats.gaps', { n: catScanGaps }) : '');
 }
 function setCategoryStatus(text) {
   var st = document.getElementById('catFilterStatus');
@@ -3442,8 +3453,8 @@ function populateCategoryFilter() {
   var items = (isDataLoaded && catScanDone) ? buildCategoryList(getBaseFilteredFiles()) : [];
   if (!isDataLoaded) setCategoryStatus(t('cats.afterFetch'));
   else if (!catScanDone) setCategoryStatus(t('cats.loading', catScanProgress || { n: 0, total: allFiles.length }));
-  else if (!items.length) setCategoryStatus(t('cats.none'));
-  else setCategoryStatus(t('cats.summary', { n: items.length, off: Object.keys(excludedCats).length }));
+  else if (!items.length) setCategoryStatus(t('cats.none') + (catScanGaps ? ' ' + t('cats.gaps', { n: catScanGaps }) : ''));
+  else setCategoryStatus(categorySummary(items.length));
   search.hidden = !items.length;
   list.innerHTML = items.map(function(it) {
     var name = usageEscAttr(it.name);
@@ -3468,7 +3479,7 @@ function onCategoryToggle(e) {
   if (cb.checked) delete excludedCats[cb.value]; else excludedCats[cb.value] = true;
   cb.closest('.cf-item').classList.toggle('cf-off', !cb.checked);
   saveExcludedCats();
-  setCategoryStatus(t('cats.summary', { n: document.querySelectorAll('#catFilterList .cf-item').length, off: Object.keys(excludedCats).length }));
+  setCategoryStatus(categorySummary(document.querySelectorAll('#catFilterList .cf-item').length));
   if (!isDataLoaded) return;
   renderFiles();
   schedulePostRender();
@@ -3535,7 +3546,7 @@ async function fetchUsageBatch(names) {
       return { title: u.title, url: u.url, wiki: u.wiki };
     }));
     [full, aliases[full]].forEach(function(variant) {
-      if (variant) usage[variant.replace(/^File:/, '')] = list;
+      if (variant) usage[normTitle(variant.replace(/^File:/, ''))] = list;
     });
   });
   return { usage: usage, complete: complete };
@@ -3556,7 +3567,7 @@ async function fetchUsageResolved(names, depth) {
   var res = await fetchUsageBatch(names);
   var done = {};
   if (res.complete) {
-    names.forEach(function(n) { done[n] = true; });
+    names.forEach(function(n) { done[normTitle(n)] = true; });
     return { usage: res.usage, done: done };
   }
   // v6.14.0: Bei einem unvollständigen Block gilt KEIN Titel als gesichert, nicht nur
@@ -3583,14 +3594,12 @@ async function fetchUsageResolved(names, depth) {
   return { usage: res.usage, done: done };
 }
 
-// v6.14.0: Eintrag in usageWikiMap unter allen drei Schreibweisen. Vorher stand das
-// zweimal fast gleich im Code (Scan und Cache-Pfad).
+// v6.14.0: Ein Eintrag in usageWikiMap (Scan und Cache-Pfad); v7.0.1: unter dem
+// normalisierten Namen statt unter drei Schreibweisen.
 function applyUsageToMap(name, list) {
   var m = {};
   (list || []).forEach(function(u) { if (u && u.wiki) m[u.wiki] = true; });
-  usageWikiMap[name] = m;
-  usageWikiMap[name.replace(/ /g, '_')] = m;
-  usageWikiMap[name.replace(/_/g, ' ')] = m;
+  usageWikiMap[normTitle(name)] = m;
 }
 
 async function scanAllUsage() {
@@ -3621,7 +3630,7 @@ async function scanAllUsage() {
         if (!cachedList) { names.push(n); return; }
         fromCache++;
         applyUsageToMap(n, cachedList);
-        usageScannedNames[String(n).replace(/_/g, ' ')] = true;
+        usageScannedNames[normTitle(n)] = true;
       });
       if (!names.length) {
         done = Math.min(i + BATCH, total);
@@ -3634,8 +3643,8 @@ async function scanAllUsage() {
         // v6.13.2: Erst NACH dem erfolgreichen Batch als gescannt markieren. Vorher
         // galten die Dateien eines gescheiterten Batches als erledigt, fehlten aber
         // in usageWikiMap – maybeRescanUsage() fand die Lücke danach nie wieder.
-        names.forEach(function(n) { usageScannedNames[String(n).replace(/_/g, ' ')] = true; });
-        names.forEach(function(n) { if (!res.done[n]) incomplete++; });
+        names.forEach(function(n) { usageScannedNames[normTitle(n)] = true; });
+        names.forEach(function(n) { if (!res.done[normTitle(n)]) incomplete++; });
         Object.keys(res.usage).forEach(function(name) {
           var list = res.usage[name];
           applyUsageToMap(name, list);
@@ -3667,10 +3676,23 @@ async function scanAllUsage() {
 var usageScanPromise = null;
 function startUsageScan() {
   if (usageScanPromise) return usageScanPromise;
-  usageScanPromise = scanAllUsage();
-  usageScanPromise.catch(function() { /* Aufrufer behandelt den Fehler */ })
-    .then(function() { usageScanPromise = null; });
-  return usageScanPromise;
+  var p = usageScanPromise = scanAllUsage();
+  // v7.0.1: Nur das eigene Promise freigeben. Ein abgelöster Scan räumte sonst das
+  // Promise seines Nachfolgers weg.
+  p.catch(function() { /* Aufrufer behandelt den Fehler */ })
+    .then(function() { if (usageScanPromise === p) usageScanPromise = null; });
+  return p;
+}
+// v7.0.1: Bei jedem neuen Abruf den laufenden Scan ablösen (wie catScanGen bei den
+// Kategorien). Vorher fragte der alte Scan die alte Liste weiter ab, schrieb in die
+// neue Map und meldete sich als fertig; danach lief noch ein zweiter Scan.
+function resetUsageScan() {
+  usageScanGen++;
+  usageScanPromise = null;
+  usageScanRunning = false;
+  usageScanDone = false;
+  usageWikiMap = {};
+  usageScannedNames = {};
 }
 async function ensureUsageScan() { if (!usageScanDone) await startUsageScan(); }
 
@@ -3686,7 +3708,7 @@ function maybeRescanUsage() {
   // Maßstab ist, was ANGEFRAGT wurde: gelöschte Dateien liefern kein Ergebnis
   // und würden sonst bei jedem Filterwechsel einen neuen Scan auslösen.
   var missing = getBaseFilteredFiles().some(function(f) {
-    return !usageScannedNames[String(f.title).replace(/_/g, ' ')];
+    return !usageScannedNames[normTitle(f.title)];
   });
   if (!missing) return;
   usageScanDone = false;
@@ -3703,13 +3725,9 @@ function populateUsageChips() {
       + '🌍 <span data-de="Länder laden" data-en="Load countries">' + (currentLang === 'en' ? 'Load countries' : 'Länder laden') + '</span></button>';
     return;
   }
-  // v6.9.0: Jede Datei nur EINMAL zählen. usageWikiMap enthält pro Datei mehrere
-  // Namensvarianten (Leerzeichen/Unterstrich) -> über den kanonischen Namen deduplizieren.
-  var counts = {}, seen = {};
+  // Jede Datei zählt einmal (v7.0.1: usageWikiMap hat nur noch einen Schlüssel je Datei).
+  var counts = {};
   Object.keys(usageWikiMap).forEach(function(title) {
-    var canon = title.replace(/_/g, ' ');
-    if (seen[canon]) return;
-    seen[canon] = 1;
     Object.keys(usageWikiMap[title]).forEach(function(w) { counts[w] = (counts[w] || 0) + 1; });
   });
   var wikis = Object.keys(counts).sort(function(a, b) { return (usageWikiRank(a) - usageWikiRank(b)) || a.localeCompare(b); });
@@ -3762,20 +3780,6 @@ function renderFiles() {
   // v6.8.0: Inline-Verwendung pro Kitset lazy nachladen (nur wenn Option aktiv).
   setupUsageObserver();
 }
-/**
- * v5.4.0 – Behält nur Dateien, deren jüngster ECHTER Datei-Upload am/nach dem
- * "after"-Datum liegt, und hängt den Upload-Zeitstempel als `.uploadTs` an.
- *
- * Hintergrund: PetScan filtert nach `touched` (Zeitpunkt der letzten Seiten-
- * bearbeitung – inkl. reiner Text-/Metadaten-Änderungen). Dadurch tauchen alte
- * Bilder auf, an denen nur die Beschreibung geändert wurde. Die MediaWiki-API
- * `prop=imageinfo&iiprop=timestamp` liefert dagegen NUR echte Datei-Versionen;
- * `iilimit=1` gibt den jüngsten tatsächlichen Upload zurück.
- *
- * @param {Array<{title:string, touched?:string}>} files  PetScan-Dateien
- * @param {string} afterDate  Untergrenze als "YYYY-MM-DD" (inklusive)
- * @returns {Promise<Array>} gefilterte Dateien (jeweils ggf. mit `.uploadTs`)
- */
 // v6.12.0: Ein Aufruf der Commons-Action-API mit Wiederholung. Wikimedia
 // antwortet bei zu schnellen Serien mit HTTP 429; ohne Backoff bricht der Abruf
 // dann mitten in der Liste ab und das Ergebnis wirkt einfach nur leer.
@@ -3791,8 +3795,7 @@ async function mwApi(params, signal) {
  * Upload-Historie für eine Titelliste auflösen.
  * @param {string[]} titles  Dateinamen OHNE "File:"-Präfix
  * @param {function} [onProgress]  (erledigt, gesamt)
- * @returns {Promise<Object>} Name -> { latest, first, author }, Schreibweise mit
- *          Leerzeichen UND Unterstrich als Schlüssel
+ * @returns {Promise<Object>} normTitle(Name) -> { latest, first, author, size }
  */
 async function resolveUploadInfo(titles, onProgress) {
   var BATCH = 50;      // MediaWiki erlaubt max. 50 Titel pro Anfrage
@@ -3829,11 +3832,10 @@ async function resolveUploadInfo(titles, onProgress) {
         var toMw = function(iso) { return iso.replace(/[^0-9]/g, '').slice(0, 14); };
         var rec = { latest: toMw(revs[0].timestamp), first: toMw(revs[revs.length - 1].timestamp), author: (revs[revs.length - 1].user || ''), size: (typeof revs[0].size === 'number' ? revs[0].size : null) };
         var apiName = page.title.replace(/^File:/, '');
-        uploadMap[apiName] = rec;
-        uploadMap[apiName.replace(/ /g, '_')] = rec;
-        if (normalMap[page.title]) uploadMap[normalMap[page.title]] = rec;
+        uploadMap[normTitle(apiName)] = rec;
+        if (normalMap[page.title]) uploadMap[normTitle(normalMap[page.title])] = rec;
         if (revs.length >= IILIMIT) {
-          truncated.push({ title: page.title, names: [apiName, apiName.replace(/ /g, '_'), normalMap[page.title]] });
+          truncated.push({ title: page.title, names: [normTitle(apiName), normTitle(normalMap[page.title])] });
         }
       });
     } catch (err) {
@@ -3882,6 +3884,20 @@ async function resolveUploadInfo(titles, onProgress) {
   return uploadMap;
 }
 
+/**
+ * v5.4.0 – Behält nur Dateien, deren jüngster ECHTER Datei-Upload am/nach dem
+ * "after"-Datum liegt, und hängt den Upload-Zeitstempel als `.uploadTs` an.
+ *
+ * Hintergrund: PetScan filtert nach `touched` (Zeitpunkt der letzten Seiten-
+ * bearbeitung – inkl. reiner Text-/Metadaten-Änderungen). Dadurch tauchen alte
+ * Bilder auf, an denen nur die Beschreibung geändert wurde. Die MediaWiki-API
+ * `prop=imageinfo` liefert dagegen NUR echte Datei-Versionen; resolveUploadInfo()
+ * holt jüngsten und ersten Upload (seit v6.7.0 mehrere Versionen je Datei).
+ *
+ * @param {Array<{title:string, touched?:string}>} files  PetScan-Dateien
+ * @param {string} afterDate  Untergrenze als "YYYY-MM-DD" (inklusive)
+ * @returns {Promise<Array>} gefilterte Dateien (jeweils ggf. mit `.uploadTs`)
+ */
 async function filterByRealUpload(files, afterDate) {
   // Leere / ungültige Eingaben robust behandeln.
   if (!Array.isArray(files) || files.length === 0) return files || [];
@@ -3901,10 +3917,7 @@ async function filterByRealUpload(files, afterDate) {
   // Filtern + Upload-Zeitstempel anhängen.
   var kept = [];
   files.forEach(function(f) {
-    // exakter Match, dann Leerzeichen/Unterstrich-Varianten
-    var rec = uploadMap[f.title]
-          || uploadMap[f.title.replace(/ /g, '_')]
-          || uploadMap[f.title.replace(/_/g, ' ')];
+    var rec = uploadMap[normTitle(f.title)];
     if (rec) {
       f.uploadTs = rec.latest;            // für Anzeige + Sortierung (jüngster Upload)
       f.firstUploadTs = rec.first;        // v6.7.0: Erst-Upload -> unterscheidet Neu von Update
@@ -3951,7 +3964,7 @@ async function fetchFromPetScan(ctrl) {
   var url = PETSCAN_URL + "?" + params.toString();
   setNotice("", url);
   progAt('pq', 0, t('prog.dPet'));
-  var data = await fetchJSON(url, runSignal());
+  var data = await fetchJsonRetry(url, false, runSignal());
   progAt('pq', 1);
   var rows = (data["*"] && data["*"][0] && data["*"][0].a && data["*"][0].a["*"]) ? data["*"][0].a["*"] : [];
   return { files: rows, rawCount: rows.length, resolved: false };
@@ -3990,7 +4003,7 @@ async function fetchCommonsCategoryTitles(ctrl, report) {
   // Rest-Risiko: Einsortierung und Upload fallen bei nachträglich kategorisierten
   // Altdateien auseinander, die spätere Auswahl sortiert nach Upload. Betroffen sind
   // nur Dateien, die der Filter „Dateiupdates ausblenden" ohnehin verwirft.
-  var cap = Math.max(1, parseInt(ctrl.limit, 10) || 1000);
+  var cap = ctrl.limit;
   for (var c = 0; c < COMMONS_CATEGORIES.length; c++) {
     var cat = COMMONS_CATEGORIES[c];
     var cont = null, guard = 0, taken = 0;
@@ -4039,7 +4052,7 @@ function capFiles(files, cap) {
 
 async function fetchFromCommons(ctrl, opts) {
   var minMw = dayStartMw(ctrl.after);
-  var cap = Math.max(1, parseInt(ctrl.limit, 10) || 1000);
+  var cap = ctrl.limit;
   // v6.13.1: In der Quelle „beide" wird erst nach dem Zusammenführen gekürzt,
   // sonst schneidet der erste Schnitt Treffer weg, die PetScan gar nicht liefert.
   var noCap = !!(opts && opts.noCap);
@@ -4082,7 +4095,7 @@ async function fetchFromCommons(ctrl, opts) {
       var freshOnPage = 0;
       for (var i = 0; i < titles.length; i++) {
         var nm = titles[i];
-        var rec = info[nm] || info[nm.replace(/ /g, '_')];
+        var rec = info[normTitle(nm)];
         if (!rec) {
           // Auflösung fehlgeschlagen: behalten, der Upload-Filter entscheidet später.
           if (!byName[nm]) { byName[nm] = { title: nm }; taken++; }
@@ -4127,7 +4140,7 @@ async function fetchFromCommons(ctrl, opts) {
       progAt('cup', n / total, t('prog.dUp', { n: n, total: total }));
     });
     catTitles.forEach(function(nm) {
-      var rec = info2[nm] || info2[nm.replace(/ /g, '_')];
+      var rec = info2[normTitle(nm)];
       if (!rec) { byName[nm] = { title: nm }; return; } // unentschieden -> behalten
       if (rec.latest >= minMw) {
         byName[nm] = { title: nm, uploadTs: rec.latest, firstUploadTs: rec.first, author: rec.author, len: rec.size };
@@ -4151,14 +4164,13 @@ async function fetchFromCommons(ctrl, opts) {
 // nur die Namen dazu, die Commons nicht kennt. Fällt PetScan aus (Netz, Timeout),
 // bleibt das Commons-Ergebnis stehen und der Hinweis sagt es.
 async function fetchFromBoth(ctrl) {
-  var norm = function(n) { return String(n || '').replace(/_/g, ' ').trim(); };
   var byName = {};
   // v6.13.1: Auch der Commons-Teil kann scheitern. Vorher riss er den ganzen
   // Abruf mit, obwohl PetScan noch hätte liefern können.
   var commonsFailed = false;
   try {
     var commons = await fetchFromCommons(ctrl, { noCap: true });
-    commons.files.forEach(function(f) { byName[norm(f.title)] = f; });
+    commons.files.forEach(function(f) { byName[normTitle(f.title)] = f; });
   } catch (e) {
     if (isAbort(e)) throw e;
     commonsFailed = true;
@@ -4168,11 +4180,11 @@ async function fetchFromBoth(ctrl) {
   var petFailed = false, added = 0;
   try {
     var pet = await fetchFromPetScan(ctrl);
-    var extra = pet.files.filter(function(r) { return r && r.title && !byName[norm(r.title)]; });
+    var extra = pet.files.filter(function(r) { return r && r.title && !byName[normTitle(r.title)]; });
     if (extra.length) {
       var resolved = await filterByRealUpload(extra, ctrl.after);
       resolved.forEach(function(f) {
-        var k = norm(f.title);
+        var k = normTitle(f.title);
         if (!byName[k]) { byName[k] = f; added++; }
       });
     }
@@ -4188,8 +4200,7 @@ async function fetchFromBoth(ctrl) {
   var doneKey = petFailed ? 'notice.bothPetscanFailed'
     : (commonsFailed ? 'notice.bothCommonsFailed' : 'notice.bothDone');
   setNotice(t(doneKey, { n: out.length, extra: added }));
-  var cap = Math.max(1, parseInt(ctrl.limit, 10) || 1000);
-  return { files: capFiles(out, cap), rawCount: out.length, resolved: true };
+  return { files: capFiles(out, ctrl.limit), rawCount: out.length, resolved: true };
 }
 
 // v6.12.0: Warnen, wenn die Quelle sichtbar hinter dem heutigen Stand liegt.
@@ -4245,6 +4256,7 @@ async function fetchData() {
 	var files = res.files;
 	// v6.0.1: Nicht-Dateien (Kategorien o. Ä.) direkt an der Quelle aussortieren.
 	files = files.filter(function(f) { return f && isCommonsFile(f.title); });
+	files.forEach(function(f) { f.title = normTitle(f.title); }); // v7.0.1
 	// v5.4.0: PetScan filtert nach `touched` (jede Bearbeitung). Nachgelagert nur
 	// echte Neu-Uploads behalten (Upload-Datum via imageinfo) – ignoriert reine
 	// Text-/Metadaten-Änderungen. Der Commons-Pfad hat das schon erledigt.
@@ -4263,7 +4275,7 @@ async function fetchData() {
 	rememberFetchDay();
 	refreshSinceLastVisitButton();
 	// v6.8.0: Usage-Scan für die neue Ergebnisliste zurücksetzen.
-	usageScanDone = false; usageWikiMap = {}; usageScannedNames = {};
+	resetUsageScan();
 	// ZUERST rendern (nicht auf den Scan warten!), sonst blockiert ein aktiver
 	// Ausschluss-Filter das gesamte Laden ("Lade Daten…" hängt).
 	populateSeasonFilter();
@@ -4280,8 +4292,9 @@ async function fetchData() {
 	// Bei aktivem Ausschluss-Filter die Verwendung IM HINTERGRUND scannen und
 	// danach neu filtern – die Oberfläche bleibt sofort nutzbar.
 	if (Object.keys(activeUsageWikis).length) {
-	  startUsageScan()
-	    .then(function() { setNotice(''); populateUsageChips(); applyFilters(); })
+	  var scan = startUsageScan(), scanGen = usageScanGen;
+	  scan
+	    .then(function() { if (scanGen !== usageScanGen) return; setNotice(''); populateUsageChips(); applyFilters(); })
 	    .catch(function(err) { console.error('[UsageScan]', err); usageScanDone = true; });
 	}
   } catch (e) {
@@ -4297,15 +4310,15 @@ async function fetchData() {
 	isDataLoaded = false;
 	// v6.13.1: Ohne Neuzeichnen blieb die alte Trefferliste stehen, obwohl die
 	// Daten verworfen wurden – die Anzeige log dann über den Zustand.
-	usageScanDone = false; usageWikiMap = {}; usageScannedNames = {};
-	catScanGen++; catScanDone = false; catScanProgress = null;
+	resetUsageScan();
+	catScanGen++; catScanDone = false; catScanProgress = null; catScanGaps = 0;
 	try {
 	  populateSeasonFilter();
 	  populateKitTypeFilter();
 	  populateUsageChips();
 	  populateCategoryFilter();
 	  renderFiles();
-	  if (typeof updateStats === 'function') updateStats();
+	  updateStats();
 	} catch (e2) { console.error('[fetchData] Neuzeichnen nach Fehler:', e2); }
 	// v6.13.2: Die Meldung ZULETZT setzen. renderFiles() schreibt im Leerfall
 	// „Keine Teams gefunden." in dieselbe Zeile und verdeckte damit seit v6.13.1
@@ -4367,13 +4380,6 @@ function ciTokenFromFilename(fn) {
   // führendes "Kit_<teil>_" entfernen (Teil kann Unterstriche enthalten: left_arm)
   base = base.replace(/^kit[_\s](?:body|left[_\s]arm|right[_\s]arm|shorts|socks)[_\s]/i, '');
   return '_' + base;
-}
-
-/** MediaWiki-Thumb-URL -> Original-Datei (Original ist scharf, Thumb ist geglättet). */
-function ciOriginalUrl(url) {
-  if (!url) return url;
-  var m = url.match(/^(.*)\/thumb\/(.+\.(?:png|svg|jpe?g|gif))\/[^\/]+$/i);
-  return m ? (m[1] + '/' + m[2]) : url;
 }
 
 /** Bild laden (CORS-anonym, damit Canvas nicht „tainted" wird) mit Timeout. */
@@ -4499,8 +4505,8 @@ async function ciFetchOriginalUrls(filenames) {
           var info = page.imageinfo && page.imageinfo[0];
           if (!info || !info.url) return;
           var apiName = page.title.replace(/^File:/, '');
-          urlMap[apiName] = info.url;
-          if (normalMap[page.title]) urlMap[normalMap[page.title]] = info.url;
+          urlMap[normTitle(apiName)] = info.url;
+          if (normalMap[page.title]) urlMap[normTitle(normalMap[page.title])] = info.url;
         });
       }
     } catch (err) {
@@ -4510,9 +4516,9 @@ async function ciFetchOriginalUrls(filenames) {
   return urlMap;
 }
 
-/** Original-URL zu einem Dateinamen aus der Map holen (Leerzeichen/Unterstrich-tolerant). */
+/** Original-URL zu einem Dateinamen aus der Map holen. */
 function ciResolveUrl(urlMap, fn) {
-  return urlMap[fn] || urlMap[fn.replace(/ /g, '_')] || urlMap[fn.replace(/_/g, ' ')] || null;
+  return urlMap[normTitle(fn)] || null;
 }
 
 /** Eine formatierte Infobox-Zeile bauen (Padding auf 14 wie im Userscript). */
@@ -4661,7 +4667,7 @@ function showCopyFallback(text) {
   }
   var hint = copyFallbackEl.querySelector('#copyFallbackHint');
   if (hint) hint.textContent = t('copy.fallbackHint');
-  if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+  applyStaticTranslations();
   var ta = copyFallbackEl.querySelector('#copyFallbackText');
   ta.value = text;
   var wasOpen = copyFallbackEl.classList.contains('active');
@@ -4893,11 +4899,13 @@ function isKitsetCompleted(setId, currentFiles, legacyKey) {
     if (legacyKey && (completedItems.legacyKitsets[legacyKey] || completedItems.kitsets[legacyKey])) return true;
     return false;
   }
-  var known = Array.isArray(entry.files) ? entry.files : [];
+  // v7.0.1: Beide Seiten normalisiert vergleichen. Haken aus der PetScan-Quelle trugen
+  // Unterstriche; die Ergebnisliste ist jetzt einheitlich mit Leerzeichen.
+  var known = (Array.isArray(entry.files) ? entry.files : []).map(normTitle);
   if (!known.length) return true; // migrierter Eintrag ohne Stand, nicht künstlich wieder öffnen
   var now = currentFiles || [];
   for (var i = 0; i < now.length; i++) {
-    if (known.indexOf(now[i]) === -1) return false; // neues Teil dazugekommen
+    if (known.indexOf(normTitle(now[i])) === -1) return false; // neues Teil dazugekommen
   }
   return true;
 }
@@ -4918,6 +4926,8 @@ function markFileCompleted(filename, ts) {
 
 // v6.13.1: Die API liefert denselben Dateinamen mal mit Unterstrich, mal mit
 // Leerzeichen. Gespeichert wurde, was gerade anlag – gelesen wurde nur exakt.
+// v7.0.1: Neue Haken haben immer Leerzeichen (normTitle); diese Varianten bleiben für
+// gespeicherte Haken aus älteren Versionen und importierte Dateien.
 // Ein Haken konnte dadurch beim nächsten Abruf verschwinden. Geschrieben wird
 // weiterhin unverändert (keine Umschreibung des Bestands), gelesen tolerant.
 function fileKeyVariants(filename) {
@@ -5017,7 +5027,7 @@ function applyCompletedState() {
   // Einzelne Dateien
   document.querySelectorAll('.file-card').forEach(card => {
     const checkBtn = card.querySelector('.check-btn');
-    const filename = card.dataset.file || (checkBtn && checkBtn.dataset.filename);
+    const filename = card.dataset.file;
     if (!filename) return;
     const done = isFileCompleted(filename, card.dataset.ts);
     if (checkBtn) { checkBtn.classList.toggle('checked', done); checkBtn.setAttribute('aria-checked', done ? 'true' : 'false'); }
@@ -5140,7 +5150,7 @@ function toggleShowCompleted() {
 // v6.6.0: Button-Beschriftung passend zu Zustand UND Sprache (auch nach Sprachwechsel).
 function refreshCompletedToggleLabel() {
   var btn = document.getElementById('btnToggleCompleted');
-  if (btn) btn.textContent = (typeof showCompletedItems !== 'undefined' && showCompletedItems)
+  if (btn) btn.textContent = showCompletedItems
     ? t('btn.hideCompleted') : t('btn.showCompleted');
 }
 
@@ -5157,6 +5167,13 @@ let lastScrollTop = 0;
 let scrollTimeout = null;
 let headerExpanded = true;
 const header = document.querySelector('header');
+// v7.0.1: Die Kopfhöhe als --header-h für scroll-padding-top, damit ein per Tab
+// angesprungenes Element nicht unter dem klebenden Kopf verschwindet (WCAG 2.4.11).
+if ('ResizeObserver' in window) {
+  new ResizeObserver(function() {
+    document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  }).observe(header);
+}
 
 function collapseHeader() {
   if (headerExpanded && window.scrollY > 100) {
@@ -5235,13 +5252,6 @@ function saveFilterValues() {
   if (viewMode) localStorage.setItem('filter_viewMode', viewMode.value);
 }
 
-// v6.13.1: Das quellenabhängige Ein- und Ausblenden des Tiefe-Feldes ist
-// entfallen, weil es das Feld nicht mehr gibt. Die Funktion bleibt als einziger
-// Anlaufpunkt für alles, was am Quellenwechsel hängt.
-function syncDataSourceUi() {
-  refreshSinceLastVisitButton();
-}
-
 // ================================================================
 // === v6.13.0: „Seit dem letzten Besuch" =========================
 // ================================================================
@@ -5293,7 +5303,6 @@ function loadFilterValues() {
   if (dataSource) {
     const savedDS = localStorage.getItem('filter_dataSource');
     dataSource.value = (savedDS === 'petscan' || savedDS === 'commons' || savedDS === 'both') ? savedDS : 'commons';
-    syncDataSourceUi();
   }
 
   // Datum: gespeicherter Wert oder gestern
@@ -5370,8 +5379,8 @@ function schedulePostRender(delay) {
   if (postRenderTimer) clearTimeout(postRenderTimer);
   postRenderTimer = setTimeout(function() {
     postRenderTimer = null;
-    if (typeof applyCompletedState === 'function') applyCompletedState();
-    if (typeof updateStats === 'function') updateStats();
+    applyCompletedState();
+    updateStats();
   }, delay || 200);
 }
 
@@ -5438,6 +5447,7 @@ function attachFilterListeners() {
     const elem = document.getElementById(id);
     if (elem) {
       elem.addEventListener('change', () => {
+        if (id === 'limit') elem.value = clampLimit(elem.value); // v7.0.1
         saveFilterValues();
         if (id === 'after') refreshSinceLastVisitButton();
         if (isDataLoaded) scheduleFetch();
@@ -5452,7 +5462,6 @@ function attachFilterListeners() {
   const ds = document.getElementById('dataSource');
   if (ds) {
     ds.addEventListener('change', () => {
-      syncDataSourceUi();
       saveFilterValues();
       if (isDataLoaded) fetchData();
     });
@@ -5492,9 +5501,9 @@ async function fetchUsageForFiles(names) {
   if (!need.length) return out;
   var res = await fetchUsageResolved(need, 0);
   need.forEach(function(n) {
-    var list = res.usage[n] || res.usage[n.replace(/_/g, ' ')] || res.usage[n.replace(/ /g, '_')] || [];
+    var list = res.usage[normTitle(n)] || [];
     out[n] = list;
-    if (res.done[n]) writeUsageCache(n, list);
+    if (res.done[normTitle(n)]) writeUsageCache(n, list);
   });
   return out;
 }
@@ -5573,9 +5582,13 @@ function showUsageModal(filename) {
   document.body.style.overflow = 'hidden';
 
   body.innerHTML = '<div class="usage-loading">' + t('usage.loading') + '</div>';
+  // v7.0.1: Nur die Antwort zur zuletzt geöffneten Datei darf schreiben. Vorher konnte
+  // eine verspätete Antwort für Datei A im Dialog von Datei B landen.
+  modal.dataset.file = filename;
 
   fetchGlobalUsage(filename)
     .then(usage => {
+      if (modal.dataset.file !== filename) return;
       if (usage.length === 0) {
         body.innerHTML = '<div class="usage-empty">' + t('usage.empty') + '</div>';
         return;
@@ -5602,6 +5615,7 @@ function showUsageModal(filename) {
       body.innerHTML = html;
     })
     .catch(error => {
+      if (modal.dataset.file !== filename) return;
       body.innerHTML = '<div class="usage-error">' + t('usage.error') + '</div>';
     });
 }
@@ -5610,6 +5624,7 @@ function closeUsageModal() {
   const modal = document.getElementById('usageModal');
   if (modal) {
     modal.classList.remove('active');
+    delete modal.dataset.file;
     document.body.style.overflow = '';
     modalFocusClose(modal);
   }
@@ -5707,7 +5722,7 @@ document.addEventListener('click', function(e) {
     e.preventDefault(); e.stopPropagation();
     var card = fBtn.closest('.file-card');
     if (!card) return false;
-    var filename = card.dataset.file || (card.querySelector('.file-header a') && card.querySelector('.file-header a').textContent.trim()) || '';
+    var filename = card.dataset.file;
     if (!filename) return false;
     if (isFileCompleted(filename, card.dataset.ts)) {
       unmarkFileCompleted(filename);
@@ -5815,11 +5830,9 @@ async function loadThumbnailBatch(imgs) {
           var info = page.imageinfo && page.imageinfo[0];
           if (!info || !info.thumburl) return;
           var apiName = page.title.replace(/^File:/, '');
-          thumbMap[apiName] = info.thumburl;
+          thumbMap[normTitle(apiName)] = info.thumburl;
           // Auch unter Vor-Normalisierungs-Namen speichern
-          if (normalMap[page.title]) {
-            thumbMap[normalMap[page.title]] = info.thumburl;
-          }
+          if (normalMap[page.title]) thumbMap[normTitle(normalMap[page.title])] = info.thumburl;
         });
       }
 
@@ -5827,9 +5840,7 @@ async function loadThumbnailBatch(imgs) {
       batch.forEach(function(img) {
         var fn = img.dataset.filename;
         if (!fn) return;
-        var url = thumbMap[fn]
-               || thumbMap[fn.replace(/ /g, '_')]
-               || thumbMap[fn.replace(/_/g, ' ')];
+        var url = thumbMap[normTitle(fn)];
 
         if (url) {
           img.onload  = function() { this.style.opacity = '1'; };
@@ -5861,7 +5872,7 @@ async function loadThumbnailBatch(imgs) {
 function showThumbFallback(img) {
   var thumb = img.closest ? img.closest('.file-thumb') : null;
   if (thumb) {
-    thumb.innerHTML = '<span style="color:var(--text-secondary);font-size:10px;' +
+    thumb.innerHTML = '<span style="color:var(--text-secondary);font-size:11px;' +
       'text-align:center;padding:8px;display:block;line-height:1.4">' +
       t('thumb.noPreview') + '</span>';
   }
@@ -5923,6 +5934,19 @@ function checkEmptyState() {
 	<button class="cl-close" onclick="closeChangelogModal()" aria-label="Close">&#x2715;</button>
 	<h2>&#x26BD; Changelog &mdash; Kitly</h2>
 	<div class="cl-version">
+	  <h3>v7.0.1 &mdash; 2026-12-20</h3>
+	  <ul>
+		<li><strong>Accessibility: every field in the filter panel has a name.</strong> Data source, date, limit, season, kit type, view and thumb width are now linked to their labels, so screen readers announce them and clicking a label focuses its field. The &quot;Hide if already used in&quot; buttons form a labelled group.</li>
+		<li><strong>The limit is capped at 10000 in the code</strong>, not only in the field. Since v7.0.0 queries PetScan directly, a typed 100000 reached PetScan and all five Commons title searches unchecked; the old proxy used to cap it. A value out of range is corrected in the field.</li>
+		<li>Fix: <strong>a new retrieval stops the running usage scan.</strong> The old scan used to keep querying the previous list, wrote into the new one and was followed by a second full scan.</li>
+		<li>Fix: <strong>the category list reports files without category data</strong> when a request failed, instead of claiming it is complete. The next retrieval tries those files again.</li>
+		<li>Accessibility: a field or button reached with Tab no longer ends up under the sticky header; the page keeps a gap the height of the header.</li>
+		<li>The &quot;No preview&quot; note and the version badge in the collapsed header are at least 11 px.</li>
+		<li>Fix: in the usage dialog, a late answer for a previously opened file can no longer replace the list of the current one.</li>
+		<li>Internal: file names are normalised once per retrieval (spaces instead of underscores), so caches and lookups use one key instead of three spellings. Ticks saved by older versions, including kit sets ticked with the PetScan source, are still recognised; kit colours for underscore names are detected once more. Removed leftovers: guards for functions that always exist, a URL conversion that did nothing, dead fallbacks, two pass-through functions, a duplicated escape helper, kit-type order and header style. New self-test <code>test-names.js</code>.</li>
+	  </ul>
+	</div>
+	<div class="cl-version">
 	  <h3>v7.0.0 &mdash; 2026-12-20 &mdash; &bdquo;Eigenregie&ldquo;</h3>
 	  <ul>
 		<li><strong>No more proxy of our own.</strong> PetScan now sends CORS headers itself, so Kitly queries <code>petscan.toolforge.org</code> directly and the Toolforge proxy <code>kitproxy</code> is no longer needed. As a side effect the namespace parameter <code>ns[6]=1</code> from v6.14.0 now actually reaches PetScan; the proxy used to rebuild the query and dropped it.</li>
@@ -5936,15 +5960,6 @@ function checkEmptyState() {
 		<li>Accessibility: the football in the title no longer spins; the background drift, the title shimmer and the hint in the collapsed header stop when the system asks for reduced motion. Input fields show a clearly visible focus ring. The &quot;Show completed&quot; button in the empty state has a solid background (5.9:1 instead of down to 2.7:1 in dark mode). The usage buttons carry a label.</li>
 		<li>The collapsed header opens again when you scroll back to the top. Enabling notifications shows its note in the status line instead of a dialog box.</li>
 		<li>Internal: one retry loop for every API call (thumbnails, categories and the German links had their own without <code>Retry-After</code>); the card markup lives in one place and the tick buttons are part of it instead of being added by an observer on the whole page; the statistics line no longer forces a layout per card; the in-tool changelog shows the last two versions; new self-tests <code>test-parser.js</code> and <code>test-transfer.js</code>.</li>
-	  </ul>
-	</div>
-	<div class="cl-version">
-	  <h3>v6.16.0 &mdash; 2026-12-01 &mdash; &bdquo;Aufstellung&ldquo;</h3>
-	  <ul>
-		<li><strong>Hide files by category.</strong> A new <strong>🗂️ Categories</strong> list in the filter panel shows every visible Commons category of the files in the current list, with a count, most frequent first and a search field above it. Untick a category and every file carrying it disappears from the list, for example <em>AFL Sydney football kit templates</em>. A file goes as soon as one of its categories is unticked; files without a visible category always stay. In the kit-set view only the affected part goes, not the whole set.</li>
-		<li><strong>The choice is remembered.</strong> Only the unticked categories are stored, so categories that turn up later are ticked by default. An unticked category that does not occur in the current list stays in it with a count of 0, so it can be switched back on. <strong>Reset filters</strong> ticks all categories again.</li>
-		<li>The categories of all files are fetched in the background after each retrieval, one request per 50 files; the list shows the progress and the files stay usable meanwhile. Categories already fetched in this session are not requested again.</li>
-		<li><strong>German article next to a usage.</strong> In the inline &quot;Used in:&quot; line, a page on another Wikipedia now shows its German counterpart if there is one, for example <em>Reading F.C. (→ 🇩🇪 FC Reading)</em>. Pages without a German article stay as they were.</li>
 	  </ul>
 	</div>
 	<div class="cl-more"><a href="https://github.com/V-Toll/Kitly/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-de="Vollständiger Changelog auf GitHub →" data-en="Full changelog on GitHub →">Full changelog on GitHub →</a></div>
@@ -5997,13 +6012,13 @@ function showChangelogModal() {
   var el = document.getElementById('clOverlay');
   if (!el || el.classList.contains('active')) return;
   el.classList.add('active');
-  if (typeof modalFocusOpen === 'function') modalFocusOpen(el, el.querySelector('.cl-close'));
+  modalFocusOpen(el, el.querySelector('.cl-close'));
 }
 function closeChangelogModal() {
   var el = document.getElementById('clOverlay');
   if (!el) return;
   el.classList.remove('active');
-  if (typeof modalFocusClose === 'function') modalFocusClose(el);
+  modalFocusClose(el);
 }
 (function() {
   document.addEventListener('DOMContentLoaded', function() {

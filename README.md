@@ -45,7 +45,7 @@
 4. Click **📋 Infobox code** for a season, paste the code into the Wikipedia article – and give it a quick check before saving. ✅
 
 > [!TIP]
-> Clicking a thumbnail opens the corresponding Commons file page in a new background tab. The **⚽** version badge at the top opens the changelog.
+> Clicking a thumbnail opens the corresponding Commons file page in a new background tab. The version badge next to the title opens the changelog.
 
 <details>
 <summary><strong>🔎 All filters & views at a glance</strong></summary>
@@ -105,7 +105,7 @@ The entire interface is available in **English and German**; on first launch the
 
 ## 📦 Version & changelog
 
-Current version: **v7.0.0**. You'll find the full history in [CHANGELOG.md](CHANGELOG.md) as well as directly in the tool via the **⚽** version badge.
+Current version: **v7.0.1**. You'll find the full history in [CHANGELOG.md](CHANGELOG.md) as well as directly in the tool via the version badge next to the title.
 
 ## 📄 License
 

@@ -10,7 +10,7 @@ const cut = (from, to) => {
 };
 // Die echten Funktionen aus der Datei, nicht nachgebaute Kopien.
 const progressCode = cut('var PROG_PHASES', 'function cancelRetrieval()') + 'function cancelRetrieval() { if (RUN) RUN.ctl.abort(); }';
-const retryCode = cut('async function fetchJsonRetry', 'async function fetchJSON(') + 'async function fetchJSON(url, signal) { return fetchJsonRetry(url, false, signal); }';
+const retryCode = cut('async function fetchJsonRetry', '// v6.0.1: Echte Commons-Datei?');
 
 // --- DOM- und Uhr-Attrappen ------------------------------------------------
 const els = {};

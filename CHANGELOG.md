@@ -1,9 +1,20 @@
 # Changelog
 
-All notable changes to *Kitly* – newest version first. The latest two versions are also shown directly in the tool via the **⚽** version badge.
+All notable changes to *Kitly* – newest version first. The latest two versions are also shown directly in the tool via the version badge next to the title.
 
 Named minor versions (with a codename) are feature releases; patches cover bug fixes and polish.
 
+
+## v7.0.1 — 2026-12-20
+
+- **Accessibility: every field in the filter panel has a name.** Data source, date, limit, season, kit type, view and thumb width are now linked to their labels, so screen readers announce them and clicking a label focuses its field. The "Hide if already used in" buttons form a labelled group.
+- **The limit is capped at 10000 in the code**, not only in the field. Since v7.0.0 queries PetScan directly, a typed 100000 reached PetScan and all five Commons title searches unchecked; the old proxy used to cap it. A value out of range is corrected in the field.
+- Fix: **a new retrieval stops the running usage scan.** The old scan used to keep querying the previous list, wrote into the new one and was followed by a second full scan.
+- Fix: **the category list reports files without category data** when a request failed, instead of claiming it is complete. The next retrieval tries those files again.
+- Accessibility: a field or button reached with Tab no longer ends up under the sticky header; the page keeps a gap the height of the header.
+- The "No preview" note and the version badge in the collapsed header are at least 11 px.
+- Fix: in the usage dialog, a late answer for a previously opened file can no longer replace the list of the current one.
+- Internal: file names are normalised once per retrieval (spaces instead of underscores), so caches and lookups use one key instead of three spellings. Ticks saved by older versions, including kit sets ticked with the PetScan source, are still recognised; kit colours for underscore names are detected once more. Removed leftovers: guards for functions that always exist, a URL conversion that did nothing, dead fallbacks, two pass-through functions, a duplicated escape helper, kit-type order and header style. New self-test `test-names.js`.
 
 ## v7.0.0 — 2026-12-20 — "Eigenregie"
 
