@@ -7,7 +7,7 @@ Named minor versions (with a codename) are feature releases; patches cover bug f
 
 ## v7.1.1 — 2026-12-21
 
-- **The takeover of old ticks is gone.** Ticks saved by v6.11.1 or older (`kitStorage_v5`) are no longer converted. Everything saved since v6.12.0 is unaffected. Anyone still on such an old version opens v7.1.0 once before updating; the old data itself is not deleted.
+- **The takeover of old ticks is gone.** Ticks saved by v6.11.1 or older (`kitStorage_v5`) are no longer converted. Everything saved since v6.12.0 is unaffected. Anyone still on such an old version opens v6.15.0 once before updating; the old data itself is not deleted.
 - The export file no longer contains the empty `legacyKitsets` field, and an import ignores it. The format number stays 1, so older exports can still be read.
 - Internal: exported tick files (`kitly-haken-*.json`) are excluded from the repository via `.gitignore`.
 
