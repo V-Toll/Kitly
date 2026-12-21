@@ -10,7 +10,7 @@ const cut = (from, to) => {
 };
 // Die echten Funktionen aus der Datei, nicht nachgebaute Kopien.
 const progressCode = cut('var PROG_PHASES', 'function cancelRetrieval()') + 'function cancelRetrieval() { if (RUN) RUN.ctl.abort(); }';
-const retryCode = cut('async function fetchJsonRetry', '// v6.0.1: Echte Commons-Datei?');
+const retryCode = cut('var apiGaveUp', '// v6.0.1: Echte Commons-Datei?');
 
 // --- DOM- und Uhr-Attrappen ------------------------------------------------
 const els = {};
@@ -23,7 +23,7 @@ const ctx = {
   setNotice: () => {},
   setInterval: () => 0, clearInterval: () => {},
   Date: { now: () => now },
-  AbortController, setTimeout, clearTimeout, console,
+  AbortController, setTimeout, clearTimeout, console, URL, navigator: { onLine: true },
   fetch: (url, opts) => { calls.push(url); return ctx._fetch(url, opts); }
 };
 vm.createContext(ctx);
@@ -85,6 +85,25 @@ const run = code => vm.runInContext(code, ctx);
   const data = await ctx.fetchJsonRetry('http://x/3', true);
   assert.deepStrictEqual(data, { ok: 1 });
   assert.strictEqual(n, 2);
+
+  // 7. v7.1.0: Nach erschöpften Wiederholungen bekommt derselbe Host 60 s lang nur noch einen
+  // kurzen Versuch, ein anderer Host die volle Geduld. Wartezeiten werden protokolliert, nicht abgewartet.
+  const waits = [];
+  ctx.setTimeout = (f, ms) => { waits.push(ms); return setTimeout(f, 0); };
+  ctx._fetch = () => Promise.reject(new TypeError('NetworkError'));
+  await assert.rejects(ctx.fetchJsonRetry('http://a/1', true), /NetworkError/);
+  assert.deepStrictEqual(waits.splice(0), [1000, 4000, 12000, 40000]);
+  await assert.rejects(ctx.fetchJsonRetry('http://a/2', true), /NetworkError/);
+  assert.deepStrictEqual(waits.splice(0), [1000]);
+  await assert.rejects(ctx.fetchJsonRetry('http://b/1', true), /NetworkError/);
+  assert.strictEqual(waits.splice(0).length, 4);
+  now += 61000;
+  await assert.rejects(ctx.fetchJsonRetry('http://a/3', true), /NetworkError/);
+  assert.strictEqual(waits.splice(0).length, 4);
+  // Offline: gar nicht erst warten.
+  ctx.navigator.onLine = false; now += 61000;
+  await assert.rejects(ctx.fetchJsonRetry('http://a/4', true), /NetworkError/);
+  assert.strictEqual(waits.length, 0);
 
   console.log('alle Prüfungen bestanden');
 })().catch(e => { console.error(e); process.exit(1); });

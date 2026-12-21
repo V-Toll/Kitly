@@ -5,6 +5,33 @@ All notable changes to *Kitly* – newest version first. The latest two versions
 Named minor versions (with a codename) are feature releases; patches cover bug fixes and polish.
 
 
+## v7.1.1 — 2026-12-21
+
+- **The takeover of old ticks is gone.** Ticks saved by v6.11.1 or older (`kitStorage_v5`) are no longer converted. Everything saved since v6.12.0 is unaffected. Anyone still on such an old version opens v7.1.0 once before updating; the old data itself is not deleted.
+- The export file no longer contains the empty `legacyKitsets` field, and an import ignores it. The format number stays 1, so older exports can still be read.
+- Internal: exported tick files (`kitly-haken-*.json`) are excluded from the repository via `.gitignore`.
+
+## v7.1.0 — 2026-12-21 — "Videobeweis"
+
+- **An incomplete retrieval says so.** If a title search, the category pass, an upload-date check or PetScan fails, a warning above the list names it. It used to be overwritten at once by "n teams found". If everything fails, Kitly reports the error and keeps the previous list. The "since last visit" day only moves on after a complete retrieval.
+- **More patience when Commons throttles.** The browser cannot read the 429 answer (no CORS header), so Kitly now waits up to 57 seconds in total instead of 12. Once a server has not answered, further requests in the same minute get one short retry, and offline there is no waiting at all.
+- **A new file version reopens a ticked team or kit set**, not only the single file.
+- **Ticks work the same everywhere.** Ticking a kit set also ticks its files, a kit set is done once all its files are, and unticking a file reopens its kit set.
+- **Undo after ticking.** A small bar at the bottom offers to take back the last tick for 12 seconds; it waits while the pointer or focus is on it.
+- **Ticks are never lost silently.** If the browser storage is full, the usage and colour caches make room first; if that is not enough, a warning asks you to export. The old limit of 100000 entries, which would have dropped the oldest ticks, is gone.
+- **Numbered variants are no longer mixed.** `g1`, `g2` and `g3` stay in one kit set, but each gets its own figure and its own infobox block with a comment naming it. Parts without a number are shared only if there is no unnumbered shirt.
+- **"Not used yet" only when that is known.** A failed or incomplete usage request now reads "Usage could not be loaded"; the country filter names files without usage data and offers to try again.
+- **File name parser.** New: two-digit seasons with a plain-text type (`26-27 HOME`), ordinals (`26-27 3rd`), a competition after the season (`2026-27 ACLE 2nd`), rugby part codes (`GreenWarriors2026la2`). Names without a season stay whole (`hullfch` used to become team "H", type "ULLFCH"). Fix: tags such as `recopa` and `wc la` are recognised again; since v7.0.1 they arrived with spaces and no longer matched. Existing ticks stay valid.
+- **Nothing disappears from the list.** Manufacturer templates and files that are not kit parts appear in a "No team" group at the end; a kit set names short socks it leaves out in favour of long ones.
+- **Compact header.** While scrolling, the header shrinks to one line with Refresh, Filters and More, and the filter panel closes. An open panel takes at most half the window.
+- **The Filters button shows how many filters are hiding something**, e.g. "Filters (2)"; the tooltip names them.
+- The notification counts files that are still open, and waits for the category and usage filters if they are active.
+- Fix: completed cards no longer flash up on every filter change and no longer trigger requests.
+- Fix: cancelling after changing the date really leaves the list unchanged; "Hide file updates" uses the date of the loaded retrieval.
+- Accessibility: a closed filter panel can no longer be reached with Tab. All text has at least 4.5:1 contrast in both themes and is at least 11 px. The header buttons wrap on narrow windows.
+- The endless animations of background, title and header hint and the lifting cards are gone; only what can be clicked shows the hand cursor. The checkbox labels in the filter panel use normal letters again.
+- Internal: the parser states the kit-type rule once instead of six times; ticking has one code path for file, kit set and team; new self-test `test-ticks.js`.
+
 ## v7.0.1 — 2026-12-20
 
 - **Accessibility: every field in the filter panel has a name.** Data source, date, limit, season, kit type, view and thumb width are now linked to their labels, so screen readers announce them and clicking a label focuses its field. The "Hide if already used in" buttons form a labelled group.

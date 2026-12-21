@@ -31,8 +31,9 @@ vm.runInContext([
   cut('function countCategoryGaps', 'function categorySummary'),
   'var usageWikiMap = {}, usageScanDone = false, usageScannedNames = {}, activeUsageWikis = {};',
   cut('var usageScanRunning = false;', '// Chips aus den tatsächlich'),
-  'var completedItems = { kitsets: {}, files: {}, legacyKitsets: {} };',
-  cut('function isKitsetCompleted', '// === DATEI-FUNKTIONEN')
+  'var completedItems = { kitsets: {}, files: {} };',
+  cut('var kitUploadTsIndex', 'function kitColorKey'), 'var allFiles = [];',
+  cut('function isKitsetCompleted', '// === TEAM-FUNKTIONEN')
 ].join('\n'), ctx);
 const plain = o => JSON.parse(JSON.stringify(o));
 

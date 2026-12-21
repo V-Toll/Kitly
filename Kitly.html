@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Ziele (v6.15.0 festgehalten, v7.0.1 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
+  <!-- Ziele (v6.15.0 festgehalten, v7.1.1 unverändert): nur der Autor selbst, Zen / Firefox (Gecko) auf macOS,
        Datei per Doppelklick geöffnet (file://). Oberfläche zweisprachig DE/EN (I18N unten).
        Optik: die vorhandene „Pitch"-Palette, hell/dunkel über die CSS-Variablen. -->
   <!-- Favicon v3.4.0 - Zentriertes Trikot mit Checkmark -->
@@ -26,6 +26,8 @@
          die es nie gab. Beide fielen deshalb immer auf dunkle Festwerte zurück. */
       --surface: #0B3326;
       --text: #ffffff;
+      --on-pitch: #DCEBE6;  /* v7.1.0: Nebentext auf grünen Flächen */
+      --done: #2E7D32;      /* v7.1.0: „erledigt" mit weißem Haken, 5,1:1 statt 2,8:1 */
     }
     /* v6.6.0: Hellmodus – gleiche grüne Rasen-Identität, nur hell & luftig.
        Dieselben Variablen, andere Werte: Flächen werden hell, Text dunkel,
@@ -42,6 +44,7 @@
       --text-secondary: #4F6F64;
       --surface: #ffffff;
       --text: #0C241B;
+      --on-pitch: #3F5E53;
     }
 
     * {
@@ -65,6 +68,7 @@
 
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
       margin-bottom: 12px;
@@ -77,19 +81,16 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.25s ease;
     }
 
+    /* v7.1.0: einfarbig, der Verlauf fiel unter 4,5:1. */
     .primary-btn {
-      background: linear-gradient(135deg, var(--pitch-bright), var(--pitch-highlight));
-      color: var(--pitch-shadow);
+      background: var(--pitch-bright);
+      color: #fff;
       box-shadow: 0 2px 10px rgba(10,115,76,0.4);
     }
 
-    .primary-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(10,115,76,0.6);
-    }
+    .primary-btn:hover { box-shadow: 0 4px 15px rgba(10,115,76,0.6); }
 
     .secondary-btn {
       background: var(--pitch-dark);
@@ -98,28 +99,11 @@
 
     .secondary-btn:hover {
       background: var(--pitch-main);
-      transform: translateY(-2px);
     }
 
-    .filter-panel {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.4s ease;
-      padding: 0;
-    }
-
-    /* v6.13.2: Die frühere Regel .filter-panel.collapsed wiederholte wortwörtlich
-       die Basisregel darüber und war damit wirkungslos. Die Klasse selbst bleibt,
-       weil :not(.collapsed) unten darauf aufbaut. */
-
-    /* v6.13.0: Der feste Deckel von 700px hat das Panel abgeschnitten, sobald die
-       Länder-Chips geladen waren. Die Animation braucht einen Zahlenwert, deshalb
-       bleibt max-height, aber großzügig, und der Inhalt scrollt statt zu verschwinden. */
-    .filter-panel:not(.collapsed) {
-      max-height: 75vh;
-      overflow-y: auto;
-      padding: 15px 0;
-    }
+    /* v7.1.0: geschlossen wirklich weg. Mit max-height:0 blieben alle Felder per Tab erreichbar. */
+    .filter-panel { max-height: 50vh; overflow-y: auto; padding: 15px 0; }
+    .filter-panel.collapsed { display: none; }
 
     .filter-grid {
       display: grid;
@@ -130,13 +114,12 @@
 
     .filter-grid label {
       display: block;
-      font-size: 10px;
+      font-size: 11px;
       color: var(--pitch-highlight);
       margin-bottom: 4px;
       font-weight: 600;
       letter-spacing: 0.4px;
       text-transform: uppercase;
-      opacity: 0.85;
     }
 
     /* v6.2.4: schlankere, dezentere Filterfelder (1px-Rahmen statt kräftigem Weiß). */
@@ -147,19 +130,11 @@
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--pitch-highlight);
       background: rgba(7, 38, 29, 0.55);
       color: var(--text-primary);
       font-size: 13px;
       font-weight: 500;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .filter-grid input[type="date"]:hover,
-    .filter-grid input[type="number"]:hover,
-    .filter-grid input[type="search"]:hover,
-    .filter-grid select:hover {
-      border-color: rgba(129, 166, 159, 0.5);
     }
 
     .filter-grid input[type="date"]:focus,
@@ -224,7 +199,7 @@
     }
     .filter-group > legend {
       padding: 0 6px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.6px;
       text-transform: uppercase;
@@ -243,14 +218,18 @@
       align-items: start;
     }
     /* Kompakte Inline-Checkbox (ersetzt den großen Kasten). */
-    .filter-check {
+    /* v7.1.0: mit .filter-grid davor, sonst gewinnt dessen label-Regel (10 px, Großbuchstaben). */
+    .filter-grid label.filter-check {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 8px 0;
+      margin: 0;
       font-size: 12px;
       font-weight: 500;
-      color: var(--pitch-highlight);
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--text-primary);
       cursor: pointer;
       user-select: none;
     }
@@ -277,15 +256,9 @@
       margin: 0;
       background: linear-gradient(135deg, var(--pitch-shadow) 0%, var(--pitch-dark) 25%, var(--pitch-main) 50%, var(--pitch-dark) 75%, var(--pitch-shadow) 100%);
       background-size: 400% 400%;
-      animation: pitchGlow 20s ease infinite;
       color: var(--text-primary);
       min-height: 100vh;
       position: relative;
-    }
-
-    @keyframes pitchGlow {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
     }
 
     body::before {
@@ -314,14 +287,26 @@
       z-index: 100;
       border-bottom: 3px solid var(--line-white);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 -2px 10px rgba(129, 166, 159, 0.2);
-      backdrop-filter: blur(10px);
-      transition: all 0.3s ease;
     }
 
+    /* v7.1.0: eingeklappt eine Zeile. Alles Übrige kommt ganz oben oder über „Mehr" zurück;
+       nur die Warnung zu nicht gespeicherten Haken bleibt immer sichtbar. */
     header.collapsed {
-      padding: 10px 20px;
+      padding: 8px 20px;
       cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 16px;
     }
+    header.collapsed .header-actions, header.collapsed #notice { margin: 0; }
+    header.collapsed .filter-panel, header.collapsed #cacheWarning { flex-basis: 100%; }
+    header.collapsed .filter-panel { max-height: 40vh; }
+    header.collapsed .title-badge, header.collapsed #themeToggle, header.collapsed #langToggle,
+    header.collapsed #notifyToggle, header.collapsed .unified-storage-bar,
+    header.collapsed .limit-warning:not(#cacheWarning),
+    header:not(.collapsed) #headerExpand { display: none; }
 
     header.collapsed h1 {
       font-size: 18px;
@@ -331,26 +316,6 @@
     header.collapsed .title-icon {
       font-size: 20px;
     }
-
-    header.collapsed .title-badge {
-      font-size: 11px;
-      padding: 2px 6px;
-    }
-
-
-    header.collapsed::after {
-      content: '▼ Click to expand';
-      position: absolute;
-      right: 20px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 11px;
-      color: var(--pitch-highlight);
-      font-weight: 600;
-      animation: pulse 2s ease infinite;
-    }
-    /* v6.8.2: Englisch ist Standard; deutsche Variante des Aufklapp-Hinweises. */
-    :root[lang="de"] header.collapsed::after { content: '▼ Klicken zum Erweitern'; }
 
     h1 {
       margin: 0 0 16px 0;
@@ -377,21 +342,15 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      animation: gradientShift 3s ease infinite;
       text-shadow: none;
       font-weight: 900;
-    }
-
-    @keyframes gradientShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
     }
 
     /* v6.9.0: dezente Versions-Pille – ohne Puls-Animation, kein greller Verlauf. */
     .title-badge {
       background: rgba(129, 166, 159, 0.16);
-      color: var(--text-secondary);
-      font-size: 10px;
+      color: var(--text-primary);
+      font-size: 11px;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 12px;
@@ -408,20 +367,6 @@
       outline-offset: 2px;
     }
 
-    @keyframes pulse {
-      0%, 100% { 
-        transform: scale(1);
-        box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
-      }
-      50% { 
-        transform: scale(1.05);
-        box-shadow: 0 4px 12px rgba(255, 68, 68, 0.6);
-      }
-    }
-
-    
-
-
     /* v6.2.5: Einheitliche, dezente Basis für Eingaben (Buttons mit eigener Klasse
        überschreiben dies). Feiner 1px-Rahmen statt kräftigem Weiß, weniger Padding. */
     input, select, button {
@@ -431,7 +376,6 @@
       background: rgba(7, 38, 29, 0.55);
       color: var(--text-primary);
       font-size: 13px;
-      transition: all 0.2s ease;
       font-weight: 500;
     }
 
@@ -462,7 +406,6 @@
       background: linear-gradient(145deg, var(--pitch-shadow) 0%, var(--pitch-dark) 50%, var(--pitch-main) 100%);
       overflow: hidden;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: all 0.3s ease;
       position: relative;
     }
 
@@ -487,12 +430,6 @@
       top: -6px;
       right: -6px;
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-    }
-
-    .team-group:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      border-color: var(--pitch-highlight);
     }
 
     .team-header {
@@ -532,7 +469,7 @@
 
     .team-subtitle {
       font-size: 14px;
-      color: var(--pitch-highlight);
+      color: var(--on-pitch);
       margin: 10px 0 0 0;
       font-weight: 600;
       position: relative;
@@ -575,14 +512,7 @@
       border-radius: 10px;
       background: var(--pitch-main);
       overflow: hidden;
-      transition: all 0.3s ease;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .kitset-card:hover {
-      border-color: var(--pitch-highlight);
-      box-shadow: 0 6px 20px rgba(10, 115, 76, 0.4);
-      transform: translateY(-2px);
     }
 
     .kitset-header {
@@ -604,16 +534,18 @@
 
     .kitset-subtitle {
       font-size: 12px;
-      color: var(--pitch-highlight);
+      color: var(--on-pitch);
       margin: 5px 0 0 0;
       font-weight: 500;
     }
+    .kitset-subtitle a { color: inherit; }
 
     .kitset-parts {
       padding: 18px;
       display: grid;
-      /* v6.0.3: Spaltenbreite folgt der eingestellten Thumb-Breite (--thumb-w). */
-      grid-template-columns: repeat(auto-fit, minmax(var(--thumb-w, 160px), 1fr));
+      /* v6.0.3: Spaltenbreite folgt der eingestellten Thumb-Breite (--thumb-w). v7.1.0: mindestens
+         160px, sonst ragen die beiden runden Knöpfe in den Teil-Namen. */
+      grid-template-columns: repeat(auto-fit, minmax(max(var(--thumb-w, 160px), 160px), 1fr));
       gap: 14px;
       background: var(--pitch-dark);
     }
@@ -625,19 +557,7 @@
       border-radius: 8px;
       background: var(--pitch-shadow);
       overflow: hidden;
-      transition: all 0.3s ease;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-      cursor: pointer !important;
-    }
-
-    .file-card:hover {
-      border-color: var(--pitch-highlight);
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 8px 20px rgba(10, 115, 76, 0.3);
-    }
-
-    .file-card:active {
-      transform: translateY(-1px) scale(1.01);
     }
 
     .file-header {
@@ -650,15 +570,13 @@
     }
 
     .file-header a {
-      color: var(--line-white);
+      color: #fff;
       text-decoration: none;
-      transition: color 0.2s ease;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      overflow-wrap: anywhere;
     }
 
-    .file-header a:hover {
-      color: var(--pitch-highlight);
-    }
+    .file-header a:hover { text-decoration: underline; }
 
     .file-thumb {
       /* v6.0.3: Vorschau-Höhe folgt der eingestellten Thumb-Breite (--thumb-w). */
@@ -793,8 +711,6 @@
       32%           { opacity: 1;    transform: translateY(-4px); }
     }
     @media (prefers-reduced-motion: reduce) {
-      /* v7.0.0: auch Hintergrund, Schriftzug und der Hinweis im eingeklappten Kopf. */
-      body, .title-main, header.collapsed::after { animation: none; }
       .loading-ball, .loading-ball-shadow, .loading-dots i { animation: none; }
     }
 
@@ -910,10 +826,6 @@
       .title-icon {
         font-size: 24px;
       }
-      .title-badge {
-        font-size: 9px;
-        padding: 3px 8px;
-      }
     }
   
 
@@ -937,14 +849,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.3s ease;
       z-index: 10;
       box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
 
     .usage-btn:hover {
       background: var(--pitch-bright);
-      transform: scale(1.15);
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
@@ -1049,12 +959,10 @@
       background: rgba(10, 115, 76, 0.2);
       border-radius: 8px;
       border-left: 4px solid var(--pitch-bright);
-      transition: all 0.3s;
     }
 
     .usage-pages li:hover {
       background: rgba(10, 115, 76, 0.35);
-      transform: translateX(4px);
     }
 
     .usage-pages a {
@@ -1071,7 +979,6 @@
       text-align: center;
       padding: 60px 20px;
       color: var(--text-primary);
-      opacity: 0.6;
       font-size: 16px;
     }
 
@@ -1092,18 +999,16 @@
       margin: 20px 0;
     }
 
-  .check-btn,.team-check-btn,.kitset-check-btn{background:rgba(7,38,29,.6);border:2px solid var(--pitch-highlight);color:var(--pitch-highlight);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.3s}.check-btn{position:absolute;top:8px;left:8px;width:32px;height:32px;font-size:18px;z-index:10}.team-check-btn,.kitset-check-btn{position:absolute;top:15px;right:15px;width:36px;height:36px;font-size:20px;z-index:5}.check-btn:hover,.team-check-btn:hover,.kitset-check-btn:hover{background:rgba(129,166,159,.25);border-color:var(--line-white);transform:scale(1.1)}.checked{background:#4CAF50!important;border-color:#4CAF50!important;color:#fff!important}.checked::before{content:"✓";font-weight:700}.check-btn:not(.checked)::before,.team-check-btn:not(.checked)::before,.kitset-check-btn:not(.checked)::before{content:"○"}.kitset-card{position:relative}
+  .check-btn,.team-check-btn,.kitset-check-btn{background:rgba(7,38,29,.6);border:2px solid var(--pitch-highlight);color:var(--pitch-highlight);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}.check-btn{position:absolute;top:8px;left:8px;width:32px;height:32px;font-size:18px;z-index:10}.team-check-btn,.kitset-check-btn{position:absolute;top:15px;right:15px;width:36px;height:36px;font-size:20px;z-index:5}.check-btn:hover,.team-check-btn:hover,.kitset-check-btn:hover{background:rgba(129,166,159,.25);border-color:var(--line-white)}.checked{background:var(--done)!important;border-color:#fff!important;color:#fff!important}.checked::before{content:"✓";font-weight:700}.check-btn:not(.checked)::before,.team-check-btn:not(.checked)::before,.kitset-check-btn:not(.checked)::before{content:"○"}.kitset-card{position:relative}
 /* ============================================================================
      TEAM-ABHAKEN FUNKTIONALITÄT - v3.4.0 | 2025-10-06
      ============================================================================ */
   .team-header{position:relative;padding-right:45px}
-  .team-check-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:2px solid var(--pitch-highlight);border-radius:6px;background:rgba(7,38,29,.6);color:var(--pitch-highlight);cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:10;outline-offset:2px}
-  .team-check-btn:hover{border-color:var(--line-white);background:rgba(129,166,159,.25);transform:translateY(-50%) scale(1.05);box-shadow:0 4px 8px rgba(0,0,0,.3)}
-  .team-check-btn:focus{outline:3px solid #4CAF50;outline-offset:2px}
-  .team-check-btn.checked{background:linear-gradient(135deg,#4CAF50 0%,#45a049 100%);border-color:#4CAF50;animation:checkBounce .4s ease}
+  .team-check-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:2px solid var(--pitch-highlight);border-radius:6px;background:rgba(7,38,29,.6);color:var(--pitch-highlight);cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:10;outline-offset:2px}
+  .team-check-btn:hover{border-color:var(--line-white);background:rgba(129,166,159,.25);box-shadow:0 4px 8px rgba(0,0,0,.3)}
+  .team-check-btn:focus-visible{outline:3px solid var(--line-white);outline-offset:2px}
   /* v6.13.0: Das eigene ::after-Häkchen ist entfallen. Es lag über dem ✓ aus der
      gemeinsamen .checked-Regel, also standen dort zwei Haken übereinander. */
-  @keyframes checkBounce{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.15)}}
   @media (max-width:768px){.team-check-btn{width:28px;height:28px;border-width:2px}}
   /* v6.13.0: Die frühere @media (prefers-color-scheme:dark)-Regel ist entfallen.
      Sie folgte dem Betriebssystem und hat die Theme-Umschaltung der App übergangen. */
@@ -1123,14 +1028,13 @@
   .unified-toggle-btn {
     padding: 5px 12px;
     background: rgba(129, 166, 159, 0.15);
-    color: var(--pitch-highlight);
+    color: var(--text-primary);
     border: 1px solid rgba(129, 166, 159, 0.4);
     border-radius: 7px;
     cursor: pointer;
     font-weight: 600;
     font-size: 12px;
     white-space: nowrap;
-    transition: all 0.2s ease;
   }
   /* v6.13.1: Weiß auf dem hellen Hover-Ton war im Light-Mode praktisch unlesbar.
      Die Grundfarbe des Buttons bleibt beim Hover erhalten. */
@@ -1140,7 +1044,7 @@
     min-width: 0;
     font-size: 12px;
     font-weight: 600;
-    color: var(--pitch-highlight, #81A69F);
+    color: var(--text-primary);
   }
 
 
@@ -1179,16 +1083,14 @@
   .cl-close {
 	position: absolute; top: 14px; right: 16px; background: none; border: none;
 	color: inherit; font-size: 1.5rem; cursor: pointer; line-height: 1;
-	opacity: 0.55; transition: opacity .15s;
   }
-  .cl-close:hover { opacity: 1; }
   .cl-version { margin-bottom: 20px; }
-  .cl-version h3 { font-size: 0.93rem; font-weight: 700; color: #4caf50; margin-bottom: 6px; }
-  .cl-version ul { margin: 0; padding-left: 1.3em; font-size: 0.86rem; opacity: 0.88; line-height: 1.75; }
+  .cl-version h3 { font-size: 0.93rem; font-weight: 700; color: var(--pitch-highlight); margin-bottom: 6px; }
+  .cl-version ul { margin: 0; padding-left: 1.3em; font-size: 0.86rem; line-height: 1.75; }
   .cl-version code { background: rgba(255,255,255,0.1); border-radius: 3px; padding: 1px 4px; font-size: 0.82em; }
   /* v6.9.0: Link zum vollständigen Changelog auf GitHub (nur die letzten 3 Einträge im Tool). */
   .cl-more { margin-top: 6px; text-align: center; }
-  .cl-more a { color: #4caf50; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+  .cl-more a { color: var(--pitch-highlight); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
   .cl-more a:hover { text-decoration: underline; }
 
   /* ── v6.0 „Der Schneider": Infobox-Code-Button ─────────────────────────── */
@@ -1199,18 +1101,16 @@
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
-    color: var(--line-white);
-    background: linear-gradient(135deg, var(--pitch-bright) 0%, var(--pitch-highlight) 100%);
+    color: #fff;
+    background: var(--pitch-bright);
     border: 2px solid var(--line-white);
     border-radius: 6px;
     cursor: pointer;
     position: relative;
     z-index: 2;
-    transition: all 0.25s ease;
     box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   }
   .copy-infobox-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
     box-shadow: 0 4px 10px rgba(10,115,76,0.5);
   }
   .copy-infobox-btn:focus-visible {
@@ -1219,12 +1119,8 @@
   }
   .copy-infobox-btn:disabled { cursor: progress; opacity: 0.9; }
   .copy-infobox-btn.copied {
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-    border-color: #4CAF50;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .copy-infobox-btn { transition: none; }
-    .copy-infobox-btn:hover:not(:disabled) { transform: none; }
+    background: var(--done);
+    border-color: var(--done);
   }
 
   /* ── v6.1 „Aufstellung": Zusammengesetzte Kit-Ansicht (WP-Layout 100×135) ── */
@@ -1267,10 +1163,23 @@
     .kit-figure img { transition: none; }
   }
 
+  /* v7.1.0: eine Figur je Variante, nebeneinander. */
+  .kit-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+  .kit-variant-name { margin: -8px 0 12px; text-align: center; font-size: 12px; color: var(--on-pitch); }
+  .rest-group { grid-column: 1 / -1; }
+
+  /* v7.1.0: „Rückgängig" nach dem Abhaken. */
+  .undo-toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 90;
+    display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+    padding: 10px 14px; border: 2px solid var(--pitch-highlight); border-radius: 10px;
+    background: var(--surface); color: var(--text); font-size: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  }
+  .undo-toast:empty { display: none; }
+
   /* v6.6.0: kompakte Icon-Buttons (Theme-/Sprach-Umschalter) */
   .icon-btn { padding: 9px 12px; }
-  /* v6.11.0: Benachrichtigungs-Schalter im Aus-Zustand dezent gedimmt. */
-  .icon-btn.is-off { opacity: 0.6; }
 
   /* v6.9.0: „Filter zurücksetzen"-Zeile unter den Filter-Gruppen */
   .filter-reset-row { text-align: center; margin-top: 12px; }
@@ -1287,7 +1196,6 @@
   :root[data-theme="light"] .filter-grid input[type="number"],
   :root[data-theme="light"] .filter-grid input[type="search"],
   :root[data-theme="light"] .filter-grid select {
-    border-color: rgba(12, 36, 27, 0.22);
     background: rgba(255, 255, 255, 0.85);
     color: var(--text-primary);
   }
@@ -1300,17 +1208,11 @@
     border-color: rgba(12, 36, 27, 0.14) !important;
     box-shadow: 0 2px 10px rgba(12, 36, 27, 0.08);
   }
-  /* Grüner „Infobox-Code"-Button: heller Text bleibt auf dem grünen Verlauf */
-  :root[data-theme="light"] .copy-infobox-btn { color: #ffffff; }
-  /* Der Teil-Name sitzt auf einem GRÜNEN Balken -> weißer Text (nicht grün auf grün). */
-  :root[data-theme="light"] .file-header a { color: #ffffff; }
-  /* v6.13.2: Auch der Hover-Zustand. Der lag auf --pitch-highlight (#4F6F64) und
-     damit fast unsichtbar auf dem grünen Balken (#0A734C), Kontrast ~1,1:1. */
-  :root[data-theme="light"] .file-header a:hover { color: #DBEADE; }
   /* Links auf hellen Flächen als Akzent-Grün. */
   :root[data-theme="light"] #notice a { color: var(--pitch-bright); }
   /* Weiche Schatten – die tiefen schwarzen Schatten wirken auf Hell zu hart */
   :root[data-theme="light"] header { box-shadow: 0 2px 12px rgba(12, 36, 27, 0.12); }
+  :root[data-theme="light"] .secondary-btn { border-color: var(--pitch-highlight); }
   /* Filter-Fieldsets: helle Fläche statt trübem Dunkelgrün-Schleier. */
   :root[data-theme="light"] .filter-group {
     background: rgba(255, 255, 255, 0.55);
@@ -1338,8 +1240,6 @@
   }
   :root[data-theme="light"] .team-title,
   :root[data-theme="light"] .kitset-title { color: var(--text-primary); }
-  :root[data-theme="light"] .team-subtitle,
-  :root[data-theme="light"] .kitset-subtitle { color: var(--text-secondary); }
   /* Schlagschatten der Titel/Teilnamen im Hellmodus entfernen (schlecht lesbar). */
   :root[data-theme="light"] .team-title,
   :root[data-theme="light"] .kitset-title,
@@ -1367,21 +1267,21 @@
     font-size: 11px;
     line-height: 1.6;
     color: var(--text-secondary);
+    background: var(--pitch-dark);  /* v7.1.0: auf dem Mittelgrün nur 3,2:1 */
     word-break: break-word;
   }
   .kitset-usage:empty { display: none; }
   .kitset-usage .ku-label { font-weight: 700; }
-  .kitset-usage .ku-none, .kitset-usage .ku-info { font-style: italic; opacity: 0.85; }
+  .kitset-usage .ku-none, .kitset-usage .ku-info { font-style: italic; }
   .kitset-usage a { color: var(--pitch-highlight); text-decoration: none; }
   .kitset-usage a:hover { text-decoration: underline; }
   .kitset-usage .ku-item { white-space: nowrap; }
   .kitset-usage .ku-mark { margin-right: 4px; }
   .kitset-usage .ku-flag { font-size: 12px; }
   .kitset-usage img.ku-commons { height: 13px; width: auto; vertical-align: -2px; }
-  .kitset-usage .ku-wiki { font-size: 9px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.3px; }
+  .kitset-usage .ku-wiki { font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
   /* v6.10.0: Verwendungs- und Kategorienzeile untereinander. */
   .kitset-usage .ku-row + .ku-row { margin-top: 3px; }
-  .kitset-usage .ku-cats-row { opacity: 0.92; }
 
   /* v6.8.0: „Ausblenden, wenn verwendet in …" – Flaggen-Chips zum Aktivieren. */
   .uf-row { grid-column: 1 / -1; }
@@ -1395,9 +1295,9 @@
   }
   .uf-load:hover, .uf-chip:hover { border-color: var(--pitch-highlight); }
   .uf-chip.uf-on { background: var(--pitch-bright); border-color: var(--pitch-bright); color: #fff; }
-  .uf-chip .uf-count { font-size: 9px; opacity: 0.85; }
+  .uf-chip .uf-count { font-size: 11px; }
   .uf-chip .ku-mark, .uf-chip .ku-flag, .uf-chip img.ku-commons { margin-right: 0; }
-  .uf-empty { font-size: 11px; color: var(--text-secondary); opacity: 0.85; }
+  .uf-empty { font-size: 11px; color: var(--text-secondary); }
   :root[data-theme="light"] .uf-load,
   :root[data-theme="light"] .uf-chip {
     background: rgba(255, 255, 255, 0.7);
@@ -1450,17 +1350,19 @@
   <h1>
     <span class="title-icon">⚽</span>
     <span class="title-main">Kitly</span>
-    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v7.0.1</button>
+    <button type="button" class="title-badge" onclick="event.stopPropagation(); showChangelogModal();" title="Changelog anzeigen" aria-label="Changelog anzeigen">v7.1.1</button>
   </h1>
   
   <div class="header-actions">
     <button onclick="fetchData();" class="primary-btn">🔄 <span data-de="Aktualisieren" data-en="Refresh">Refresh</span></button>
-    <button onclick="toggleFilters()" class="secondary-btn">
-      <span id="filterIcon">▼</span> <span data-de="Filter" data-en="Filters">Filters</span>
+    <button id="filterToggle" onclick="toggleFilters()" class="secondary-btn" aria-expanded="false" aria-controls="filterPanel">
+      <span id="filterIcon" aria-hidden="true">▼</span> <span data-de="Filter" data-en="Filters">Filters</span> <span id="filterCount"></span>
     </button>
     <button id="themeToggle" onclick="cycleTheme()" class="secondary-btn icon-btn" title="Theme: Auto / Light / Dark" aria-label="Toggle theme">🌗 <span id="themeLabel"></span></button>
-    <button onclick="cycleLanguage()" class="secondary-btn icon-btn" title="Sprache / Language" aria-label="Toggle language">🌐 <span id="langLabel">DE</span></button>
+    <button id="langToggle" onclick="cycleLanguage()" class="secondary-btn icon-btn" title="Sprache / Language" aria-label="Toggle language">🌐 <span id="langLabel">DE</span></button>
     <button id="notifyToggle" onclick="toggleNotify()" class="secondary-btn icon-btn" aria-pressed="false" aria-label="Toggle notifications">🔕 <span id="notifyLabel"></span></button>
+    <!-- v7.1.0: nur im eingeklappten Kopf sichtbar. -->
+    <button id="headerExpand" onclick="expandHeader()" class="secondary-btn icon-btn"><span aria-hidden="true">▼</span> <span data-de="Mehr" data-en="More">More</span></button>
   </div>
 
   <div id="filterPanel" class="filter-panel collapsed">
@@ -1571,12 +1473,12 @@
   <div id="notice"></div>
   <!-- v6.11.1: Warnung, wenn PetScan am Ergebnis-Limit abgeschnitten hat. -->
   <div id="limitWarning" class="limit-warning" hidden></div>
+  <!-- v7.1.0: fehlgeschlagener oder unvollständiger Abruf. -->
+  <div id="fetchWarning" class="limit-warning" role="status" hidden></div>
   <!-- v6.12.0: Warnung, wenn die Quelle sichtbar hinter dem aktuellen Stand liegt. -->
   <div id="freshWarning" class="limit-warning" hidden></div>
   <!-- v6.13.0: Warnung, wenn der Verwendungs-Cache nicht mehr geschrieben werden kann. -->
   <div id="cacheWarning" class="limit-warning" hidden></div>
-  <!-- v6.12.0: einmaliger Hinweis nach der Umstellung der Abhak-Daten auf Schema 6. -->
-  <div id="migrationNotice" class="limit-warning" hidden></div>
   <!-- v5.2.0 Unified Storage Controls (compact) -->
   <div class="unified-storage-bar">
     <button id="btnToggleCompleted" onclick="toggleShowCompleted()" class="unified-toggle-btn" data-de="👁️ Erledigte anzeigen" data-en="👁️ Show completed">👁️ Show completed</button>
@@ -1589,6 +1491,9 @@
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
 </header>
+
+<!-- v7.1.0: „Rückgängig" nach dem Abhaken; leer = unsichtbar. -->
+<div id="undoToast" class="undo-toast" role="status"></div>
 
 <div class="wrap">
   <div class="grid" id="grid-teams"></div>
@@ -1620,6 +1525,7 @@ var I18N = {
   de: {
     "header.changelogTitle": "Changelog anzeigen",
     "filter.allKitTypes": "Alle Trikottypen",
+    "filter.active": "Aktiv: {list}",
     "btn.showCompleted": "👁️ Erledigte anzeigen",
     "btn.hideCompleted": "👁️ Erledigte ausblenden",
     "btn.showCompletedPlain": "Erledigte anzeigen",
@@ -1636,16 +1542,20 @@ var I18N = {
     "cats.search": "Kategorien durchsuchen",
     "cats.gaps": "{n} Dateien ohne Kategoriedaten (Abruf fehlgeschlagen, der nächste Abruf versucht es erneut).",
     "usage.inlineNone": "Noch nicht verwendet",
+    "usage.inlineGaps": "(unvollständig, ein Teil war nicht abrufbar)",
+    "usage.inlineFailed": "Verwendung nicht abrufbar",
     "usage.inlineLoading": "Verwendung wird geladen…",
     "usage.scanning": "Prüfe Verwendung … {n}/{total}",
     "usage.filterNone": "Keine Verwendungen gefunden.",
+    "usage.retry": "Erneut versuchen",
+    "usage.filterGaps": "{n} Dateien ohne Verwendungsdaten (Abruf fehlgeschlagen).",
     "notice.petscanUrl": "PetScan-Abfrage: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">öffnen</a> — bitte warten…",
     "notify.on": "An", "notify.off": "Aus",
     "notify.btnTitle": "Benachrichtigen, wenn die Suche fertig ist",
     "notify.heading": "Kitly — Suche abgeschlossen",
-    "notify.body": "{n} neue Trikot-Dateien gefunden.",
-    "notify.body.one": "{n} neue Trikot-Datei gefunden.",
-    "notify.bodyNone": "Keine neuen Trikots gefunden.",
+    "notify.body": "{n} offene Trikot-Dateien gefunden.",
+    "notify.body.one": "{n} offene Trikot-Datei gefunden.",
+    "notify.bodyNone": "Keine offenen Trikots gefunden.",
     "notify.enabledBody": "Benachrichtigungen aktiviert. Du wirst informiert, wenn eine Suche fertig ist.",
     "notify.enabledOk": "Benachrichtigungen aktiviert. Du bekommst eine Desktop-Benachrichtigung, wenn die Suche fertig ist. Zusätzlich blinkt der Tab-Titel „✅ Kitly“.",
     "notify.enabledFallback": "Benachrichtigungen aktiviert. Dein Browser zeigt für lokale Dateien (file://) offenbar keine Desktop-Benachrichtigung. Stattdessen blinkt der Tab-Titel „✅ Kitly“, sobald die Suche fertig ist – das siehst du auch in einem anderen Tab. Für echte Desktop-Benachrichtigungen: Kitly über einen lokalen Server/HTTPS öffnen oder einen Browser nutzen, der file:// erlaubt (z. B. Chrome).",
@@ -1662,9 +1572,11 @@ var I18N = {
     "notice.noFilesFound": "Keine Dateien gefunden.",
     "notice.filesCount": "{n} von {total} Dateien.",
     "notice.checkingUploads": "Prüfe Upload-Daten … {n}/{total}",
-    "notice.error": "Fehler: {msg}",
+    "notice.error": "⚠️ Abruf fehlgeschlagen ({msg}).",
+    "notice.uploadGaps": "⚠️ Bei {n} Dateien fehlt das Upload-Datum, weil die Prüfung fehlschlug. Darunter können ältere Dateien sein.",
+    "notice.listKept": "Die vorherige Liste bleibt stehen.",
+    "notice.retrying": "Der Server antwortet nicht oder bremst. Neuer Versuch in {s} s …",
     "notice.commonsSearching": "Durchsuche Commons … {part} ({n} Treffer)",
-    "notice.commonsDone": "Commons-Suche: {n} Dateien im Zeitraum.",
     "notice.cancelled": "Abruf abgebrochen. Die Liste wurde nicht verändert.",
     "prog.start": "Starte …",
     "prog.step": "Schritt {i} von {n}: {name}",
@@ -1681,28 +1593,27 @@ var I18N = {
     "prog.etaSoon": "gleich fertig",
     "prog.etaCalc": "Restdauer wird berechnet …",
     "prog.elapsed": "{t} vergangen",
-    "notice.rateLimited": "Commons bremst die Abfrage (429). Warte {s} s und versuche es erneut …",
     "notice.staleSource": "⚠️ Die Quelle wirkt veraltet: der jüngste Treffer stammt vom {date}, das sind {days} Tage Rückstand. Bei PetScan liegt das an der Toolforge-Replik. Stelle die Datenquelle auf „Commons-Suche (live)“ um.",
     "notice.staleSourceCommons": "⚠️ Der jüngste Treffer stammt vom {date}, das sind {days} Tage Rückstand. Prüfe das Datum bzw. das Limit.",
     "notice.commonsCategories": "Durchsuche Kategorien … {cat} ({n} Dateien)",
-    "notice.bothDone": "Beide Quellen: {n} Dateien, davon {extra} nur über PetScan gefunden.",
     "notice.bothPetscanFailed": "⚠️ PetScan nicht erreichbar, es werden nur die {n} Dateien der Commons-Suche angezeigt.",
     "notice.bothCommonsFailed": "⚠️ Die Commons-Suche ist fehlgeschlagen, es werden nur die {n} Dateien von PetScan angezeigt.",
-    "notice.commonsPartial": "⚠️ {n} Dateien gefunden, aber {fail} Teilabfrage(n) wurden abgebrochen. Das Ergebnis kann unvollständig sein.",
+    "notice.commonsPartial": "⚠️ Unvollständig: {fail} Teilabfrage(n) sind fehlgeschlagen, es können Dateien fehlen. Ein neuer Abruf nach ein bis zwei Minuten hilft meist.",
     "copy.fallbackHint": "Der Browser hat das automatische Kopieren abgelehnt (die Farbanalyse dauert länger als das Zeitfenster nach dem Klick). Der Code ist markiert, mit Strg+C bzw. ⌘C kopieren.",
     "btn.sinceLastVisitTitle": "Setzt das Datum auf den letzten Abruf ({date}) und lädt neu.",
     "warn.usageCacheFull": "⚠️ Der lokale Speicher ist voll. Verwendungsdaten werden diese Sitzung nicht zwischengespeichert, alles andere funktioniert weiter. Abhilfe: Browserdaten für diese Seite löschen.",
-    "storage.migrated": "ℹ️ Abhak-Daten auf Schema 6 umgestellt: {sets} Kitsets und {files} Dateien übernommen, {teams} Team-Haken aufgelöst (sie blendeten künftige Saisons dauerhaft aus). Der alte Stand liegt als Sicherung unter „kitStorage_v5_backup“.",
+    "warn.ticksNotSaved": "⚠️ Deine Haken konnten nicht gespeichert werden, der Speicher des Browsers ist voll. Sichere sie jetzt mit „Export“, sonst fehlen sie nach dem Neuladen.",
     "transfer.done": "Import: {sets} neue Kitsets und {files} neue Dateien übernommen, vorhandene Haken bleiben.",
     "transfer.failed": "⚠️ Import fehlgeschlagen: {msg}",
     "transfer.notKitly": "Das ist keine Kitly-Exportdatei.",
     "transfer.tooNew": "Die Datei stammt aus einer neueren Kitly-Version.",
-    "storage.migrationFailed": "⚠️ Die alten Abhak-Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht und liegen weiter unter „kitStorage_v5“.",
     "kitType.h": "Heim", "kitType.a": "Auswärts", "kitType.t": "Ausweich",
     "kitType.e": "Europa", "kitType.f": "Viertes", "kitType.gk": "Torhüter",
     "kitType.gkh": "Torhüter Heim", "kitType.gka": "Torhüter Auswärts", "kitType.gkt": "Torhüter Ausweich",
     "kitType.libh": "Copa Libertadores Heim", "kitType.liba": "Copa Libertadores Auswärts", "kitType.libt": "Copa Libertadores Ausweich",
     "kitType.tr": "Transparent",
+    "kit.variant": "Variante {n}",
+    "kitType.none": "Ohne Typ",
     "kitType.anniv": "{n}-Jahre-Edition",
     "part.body": "Trikot", "part.leftArm": "L. Ärmel", "part.rightArm": "R. Ärmel",
     "part.shorts": "Hose", "part.socks": "Stutzen", "part.socksLong": "Stutzen (L)",
@@ -1714,7 +1625,12 @@ var I18N = {
     "label.seasonSingular": "Saison",
     "label.seasonPlural": "Saisons",
     "label.unknown": "Unbekannt",
+    "label.shortSocks": "dazu kurze Stutzen",
+    "rest.subtitle": "{n} Dateien: Herstellervorlagen oder Namen ohne Trikotteil",
+    "rest.title": "Ohne Team",
     "btn.showUsage": "Verwendung anzeigen",
+    "undo.btn": "Rückgängig",
+    "undo.done": "{name}: erledigt",
     "btn.copyInfobox": "📋 Infobox-Code",
     "btn.copyInfoboxTitle": "Infobox-Code dieser Saison kopieren",
     "btn.analyzingColors": "⏳ Analysiere Farben…",
@@ -1734,6 +1650,7 @@ var I18N = {
   en: {
     "header.changelogTitle": "Show changelog",
     "filter.allKitTypes": "All kit types",
+    "filter.active": "Active: {list}",
     "btn.showCompleted": "👁️ Show completed",
     "btn.hideCompleted": "👁️ Hide completed",
     "btn.showCompletedPlain": "Show completed",
@@ -1750,16 +1667,20 @@ var I18N = {
     "cats.search": "Search categories",
     "cats.gaps": "{n} files without category data (request failed; the next retrieval tries again).",
     "usage.inlineNone": "Not used yet",
+    "usage.inlineGaps": "(incomplete, some of it could not be loaded)",
+    "usage.inlineFailed": "Usage could not be loaded",
     "usage.inlineLoading": "Loading usage…",
     "usage.scanning": "Checking usage … {n}/{total}",
     "usage.filterNone": "No usages found.",
+    "usage.retry": "Try again",
+    "usage.filterGaps": "{n} files without usage data (request failed).",
     "notice.petscanUrl": "PetScan query: <a href=\"{link}\" target=\"_blank\" rel=\"noopener noreferrer\">open</a> — please wait…",
     "notify.on": "On", "notify.off": "Off",
     "notify.btnTitle": "Notify when the search is done",
     "notify.heading": "Kitly — search complete",
-    "notify.body": "{n} new kit files found.",
-    "notify.body.one": "{n} new kit file found.",
-    "notify.bodyNone": "No new kits found.",
+    "notify.body": "{n} open kit files found.",
+    "notify.body.one": "{n} open kit file found.",
+    "notify.bodyNone": "No open kits found.",
     "notify.enabledBody": "Notifications enabled. You'll be notified when a search finishes.",
     "notify.enabledOk": "Notifications enabled. You'll get a desktop notification when the search finishes. The tab title also flashes “✅ Kitly”.",
     "notify.enabledFallback": "Notifications enabled. Your browser apparently doesn't show desktop notifications for local files (file://). Instead, the tab title flashes “✅ Kitly” when the search finishes – visible even from another tab. For real desktop notifications: open Kitly via a local server/HTTPS, or use a browser that allows file:// (e.g. Chrome).",
@@ -1776,9 +1697,11 @@ var I18N = {
     "notice.noFilesFound": "No files found.",
     "notice.filesCount": "{n} of {total} files.",
     "notice.checkingUploads": "Checking upload dates … {n}/{total}",
-    "notice.error": "Error: {msg}",
+    "notice.error": "⚠️ Retrieval failed ({msg}).",
+    "notice.uploadGaps": "⚠️ {n} files have no upload date because the check failed. Some of them may be older files.",
+    "notice.listKept": "The previous list is kept.",
+    "notice.retrying": "The server is not answering or is throttling. Retrying in {s} s …",
     "notice.commonsSearching": "Searching Commons … {part} ({n} hits)",
-    "notice.commonsDone": "Commons search: {n} files in range.",
     "notice.cancelled": "Retrieval cancelled. The list was not changed.",
     "prog.start": "Starting …",
     "prog.step": "Step {i} of {n}: {name}",
@@ -1795,28 +1718,27 @@ var I18N = {
     "prog.etaSoon": "almost done",
     "prog.etaCalc": "Estimating time left …",
     "prog.elapsed": "{t} elapsed",
-    "notice.rateLimited": "Commons is throttling the request (429). Waiting {s} s and retrying …",
     "notice.staleSource": "⚠️ The source looks stale: the newest hit is from {date}, {days} days behind. With PetScan this is the Toolforge replica lagging. Switch the data source to “Commons search (live)”.",
     "notice.staleSourceCommons": "⚠️ The newest hit is from {date}, {days} days behind. Check the date and the limit.",
     "notice.commonsCategories": "Scanning categories … {cat} ({n} files)",
-    "notice.bothDone": "Both sources: {n} files, {extra} of them found via PetScan only.",
     "notice.bothPetscanFailed": "⚠️ PetScan unreachable, showing only the {n} files from the Commons search.",
     "notice.bothCommonsFailed": "⚠️ The Commons search failed, showing only the {n} files from PetScan.",
-    "notice.commonsPartial": "⚠️ Found {n} files, but {fail} sub-queries were aborted. The result may be incomplete.",
+    "notice.commonsPartial": "⚠️ Incomplete: {fail} sub-queries failed, files may be missing. Retrying after a minute or two usually helps.",
     "copy.fallbackHint": "The browser refused the automatic copy (the colour analysis takes longer than the window granted after the click). The code is selected, copy it with Ctrl+C or ⌘C.",
     "btn.sinceLastVisitTitle": "Sets the date to your last retrieval ({date}) and reloads.",
     "warn.usageCacheFull": "⚠️ Local storage is full. Usage data will not be cached this session; everything else keeps working. Fix: clear the browser data for this page.",
-    "storage.migrated": "ℹ️ Completion data migrated to schema 6: {sets} kit sets and {files} files carried over, {teams} team ticks dissolved (they permanently hid future seasons). The previous state is kept as a backup under “kitStorage_v5_backup”.",
+    "warn.ticksNotSaved": "⚠️ Your ticks could not be saved because the browser storage is full. Save them now with “Export”, otherwise they are gone after a reload.",
     "transfer.done": "Import: {sets} new kit sets and {files} new files added, existing ticks kept.",
     "transfer.failed": "⚠️ Import failed: {msg}",
     "transfer.notKitly": "This is not a Kitly export file.",
     "transfer.tooNew": "The file comes from a newer version of Kitly.",
-    "storage.migrationFailed": "⚠️ The old completion data could not be read. Nothing was deleted; it is still stored under “kitStorage_v5”.",
     "kitType.h": "Home", "kitType.a": "Away", "kitType.t": "Third",
     "kitType.e": "Europe", "kitType.f": "Fourth", "kitType.gk": "Goalkeeper",
     "kitType.gkh": "Goalkeeper home", "kitType.gka": "Goalkeeper away", "kitType.gkt": "Goalkeeper third",
     "kitType.libh": "Copa Libertadores home", "kitType.liba": "Copa Libertadores away", "kitType.libt": "Copa Libertadores third",
     "kitType.tr": "Transparent",
+    "kit.variant": "Variant {n}",
+    "kitType.none": "No type",
     "kitType.anniv": "{n}-year edition",
     "part.body": "Body", "part.leftArm": "L. sleeve", "part.rightArm": "R. sleeve",
     "part.shorts": "Shorts", "part.socks": "Socks", "part.socksLong": "Socks (L)",
@@ -1828,7 +1750,12 @@ var I18N = {
     "label.seasonSingular": "season",
     "label.seasonPlural": "seasons",
     "label.unknown": "Unknown",
+    "label.shortSocks": "plus short socks",
+    "rest.subtitle": "{n} files: manufacturer templates or names without a kit part",
+    "rest.title": "No team",
     "btn.showUsage": "Show usage",
+    "undo.btn": "Undo",
+    "undo.done": "{name}: done",
     "btn.copyInfobox": "📋 Infobox code",
     "btn.copyInfoboxTitle": "Copy this season's infobox code",
     "btn.analyzingColors": "⏳ Analyzing colors…",
@@ -1928,6 +1855,7 @@ function applyLanguage() {
   updateThemeButton();
   updateNotifyButton();
   updateLimitWarning();
+  setFetchWarnings(fetchWarnings);
   // Dynamische Inhalte neu aufbauen, wenn schon Daten geladen sind.
   // v6.13.0: Auch die Dropdowns neu befüllen, sonst bleiben „Keine Saison" und die
   // Trikottyp-Namen nach dem Sprachwechsel in der alten Sprache stehen.
@@ -1935,18 +1863,13 @@ function applyLanguage() {
     populateSeasonFilter();
     populateKitTypeFilter();
     renderFiles();
-    // v6.13.2: Nachlauf selbst anstoßen. Bis hierher erledigte das ein Wrapper um
-    // window.renderFiles, der bei JEDEM Render einen eigenen Timer startete.
-    schedulePostRender();
   }
   updateStats();
   refreshCompletedToggleLabel();
   populateUsageChips();
   populateCategoryFilter();
   refreshSinceLastVisitButton();
-  // v6.13.0: sichtbare Cache-Warnung in der neuen Sprache nachziehen.
-  var cw = document.getElementById('cacheWarning');
-  if (cw && !cw.hidden) cw.textContent = t('warn.usageCacheFull');
+  showStorageWarning(storageWarnKey);
 }
 
 // --- Theme (Auto / Hell / Dunkel) ---
@@ -2005,7 +1928,6 @@ function updateNotifyButton() {
   var lbl = document.getElementById('notifyLabel');
   if (lbl) lbl.textContent = t(on ? 'notify.on' : 'notify.off');
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  b.classList.toggle('is-off', !on);
   b.setAttribute('title', t('notify.btnTitle'));
 }
 // Echte Desktop-Benachrichtigung (nur wenn erlaubt). Wirft bei Anzeige-Problemen.
@@ -2068,6 +1990,7 @@ function notifySearchDone(count) {
 const PETSCAN_URL = "https://petscan.toolforge.org/";
 let allFiles = [];
 let isDataLoaded = false;
+let loadedAfter = ''; // v7.1.0: „Datum (nach)" des Abrufs, aus dem allFiles stammt
 
 // v7.0.0: Das Datumsfeld meint den LOKALEN Tag (ab 00:00 Uhr Ortszeit). Bis v6.16.0
 // galt 00:00 UTC, und „Gestern" kam aus toISOString(), also aus dem UTC-Kalender.
@@ -2243,6 +2166,15 @@ function setLimitWarning(rawCount, limit) {
   lastLimitReached = !!(lim > 0 && rawCount >= lim);
   updateLimitWarning();
 }
+// v7.1.0: Fehler und Lücken eines Abrufs. Eigenes Element, weil renderFiles() die
+// Statuszeile sofort mit „n Teams gefunden" überschreibt. Liste von [Schlüssel, Werte].
+var fetchWarnings = [];
+function setFetchWarnings(list) {
+  fetchWarnings = list;
+  var el = document.getElementById('fetchWarning');
+  el.textContent = list.map(function(w) { return t(w[0], w[1]); }).join(' ');
+  el.hidden = !list.length;
+}
 function setNotice(text, link) {
   const n = document.getElementById("notice");
   if (link) {
@@ -2260,14 +2192,21 @@ function setNotice(text, link) {
  * @param {boolean} [mwErrors] true = {"error":…} im Body als Fehler werten (MediaWiki)
  * @param {AbortSignal} [signal] v6.15.0: Abbruch durch den Nutzer; wird nie wiederholt
  */
+var apiGaveUp = {}; // Host -> Zeitpunkt, an dem die Wiederholungen zuletzt erschöpft waren
 async function fetchJsonRetry(url, mwErrors, signal) {
-  var waits = [1000, 3000, 8000]; // drei Versuche extra, steigend
+  // v7.1.0: Die 429-Antwort von Commons trägt keinen CORS-Header. Der Browser meldet nur
+  // einen Netzfehler, Retry-After (bis rund 50 s) ist nicht lesbar. Deshalb zusammen 57 s
+  // warten. Hat ein Host das gerade nicht geschafft, bekommt er nur noch einen kurzen
+  // Versuch; sonst dauerte ein Totalausfall bei sechs Teilabfragen fast sechs Minuten.
+  var host = new URL(url).host;
+  var waits = (Date.now() - (apiGaveUp[host] || 0) < 60000) ? [1000] : [1000, 4000, 12000, 40000];
   for (var attempt = 0; ; attempt++) {
     if (signal && signal.aborted) throw signal.reason;
     var resp = null, netErr = null;
     try { resp = await fetch(url, signal ? { signal: signal } : undefined); } catch (e) { netErr = e; }
     if (netErr && signal && signal.aborted) throw netErr;
     if (resp && resp.ok) {
+      delete apiGaveUp[host];
       var data = await resp.json();
       // MediaWiki meldet Fehler mit HTTP 200 und {"error":…} im Body.
       if (mwErrors && data && data.error) {
@@ -2277,14 +2216,15 @@ async function fetchJsonRetry(url, mwErrors, signal) {
     }
     var status = resp ? resp.status : 0;
     var retryable = !!netErr || status === 429 || status >= 500;
-    if (!retryable || attempt >= waits.length) {
+    if (!retryable || attempt >= waits.length || (netErr && navigator.onLine === false)) {
+      if (retryable) apiGaveUp[host] = Date.now();
       // v6.13.2: res.statusText ist über HTTP/2 leer -> immer die Statusnummer nennen.
       throw (netErr || new Error('HTTP ' + status + (resp && resp.statusText ? ' ' + resp.statusText : '')));
     }
     var wait = waits[attempt];
     var ra = resp ? parseInt(resp.headers.get('Retry-After') || '', 10) : NaN;
     if (ra > 0) wait = Math.max(wait, ra * 1000);
-    if (status === 429) setNotice(t('notice.rateLimited', { s: Math.round(wait / 1000) }));
+    if (signal && RUN) document.getElementById('loadingDetail').textContent = t('notice.retrying', { s: Math.round(wait / 1000) });
     // v6.15.0: Die Wartezeit endet sofort, wenn der Nutzer abbricht.
     await new Promise(function(res, rej) {
       var id = setTimeout(res, wait);
@@ -2409,197 +2349,116 @@ function analyzeKitFilename(filename) {
   ANALYSIS_CACHE[ck] = res;
   return res;
 }
+// v7.1.0: Roh-Typ in Typ, Variante und lange Stutzen zerlegen – eine Regel für alle Schemata
+// (vorher stand sie sechsmal im Parser, mit drei verschiedenen Fassungen).
+// "h2" -> h, Variante 2; "a1l" -> a, Variante 1, lang; "la2" beim linken Ärmel -> Trikot 2.
+var PART_CODE = { body: 'b', left_arm: 'la', right_arm: 'ra', shorts: 'sh', socks: 'so' };
+function applyKitType(result, raw) {
+  var kt = String(raw || '').toLowerCase();
+  var m = kt.match(/^(.*?[a-z])(\d+)(l?)$/);
+  if (m && m[1] === PART_CODE[result.part]) {   // Rugby-Schema <Team><Jahr><Teil><Nummer>
+    result.kit_type = kitTypeFromToken(m[2]) || m[2];
+    return;
+  }
+  if (m) { result.variant = m[2]; kt = m[1] + m[3]; }
+  // Höchstens vier Zeichen, damit Wörter wie „final" nicht als lange Stutzen gelten.
+  if (result.part === 'socks' && /^[a-z]{1,3}l$/.test(kt)) { result.is_long_socks = true; kt = kt.slice(0, -1); }
+  result.kit_type = normKitType(kt) || 'h';
+}
+var MANUFACTURER_RE = /^(nike|adidas|puma|umbro|kappa|joma|macron|hummel|errea|jako)/i;
 function analyzeKitFilenameUncached(filename) {
-  // v6.14.0: dieselbe Endungsliste wie isCommonsFile(). Vorher fehlten tif/tiff/webp,
-  // die Endung blieb im Namen stehen und verdarb Typ- und Saisonerkennung.
+  // v6.14.0: dieselbe Endungsliste wie isCommonsFile().
   var cleanName = filename.replace(/\.(png|jpe?g|gif|svg|tiff?|webp)$/i, '').replace(/^kit[_\s]/i, '');
-  var result = { original: filename, part: null, team: null, season: null, kit_type: null, is_long_socks: false, is_teamware: false, manufacturer: null, set_id: null };
-  var partPatterns = { body: /body/i, left_arm: /left[_\s]arm/i, right_arm: /right[_\s]arm/i, shorts: /shorts/i, socks: /socks/i };
-  var workingName = cleanName;
-  for (var p in partPatterns) { if (partPatterns[p].test(workingName)) { result.part = p; workingName = workingName.replace(partPatterns[p], '').replace(/^_+|_+$/g, '').trim(); break; } }
-  if (!result.part) return result;
-  // v6.3.6: Ausführliches Namensschema, z.B. "FC_Tokyo_2026_-_27_AWAY_FP"
-  // (Vollname · Saison "YYYY - YY" · TYP · Rolle). Erkennung an Klartext-Typwörtern.
-  // FP = Field Player (Feldspieler) -> h/a/t; GK = Goalkeeper (Torwart) -> gkh/gka/gkt.
-  var verbose = workingName.replace(/_/g, ' ');
-  var vUp = verbose.toUpperCase();
-  if (/\b(HOME|AWAY|THIRD|FOURTH|GK|GOALKEEPER|FP)\b/.test(vUp)) {
-    var vIsGK = /\bGK\b|\bGOALKEEPER\b/.test(vUp);
-    var vType;
-    if (/\bAWAY\b/.test(vUp))              vType = vIsGK ? 'gka' : 'a';
-    else if (/\bTHIRD\b|\b3RD\b/.test(vUp)) vType = vIsGK ? 'gkt' : 't';
-    else if (/\bFOURTH\b|\b4TH\b/.test(vUp)) vType = vIsGK ? 'gk'  : 'f';
-    else if (/\bHOME\b/.test(vUp))         vType = vIsGK ? 'gkh' : 'h';
-    else                                    vType = vIsGK ? 'gk'  : 'h'; // kein Typwort -> Heim bzw. Torwart
-    // Saison "YYYY - YY" (auch "YYYY-YY", "YYYY/YY") -> kompaktes "XXYY"; sonst einzelnes Jahr.
-    var vSeason = null;
-    var vm = verbose.match(/(\d{4})\s*[-–\/]\s*(\d{2})/);
-    if (vm) vSeason = vm[1].slice(2) + vm[2];
-    else { var vy = verbose.match(/\b(\d{4})\b/); if (vy) vSeason = vy[1]; }
-    // Team = alles vor der Saison bzw. vor dem ersten Typwort.
-    var vTeam = verbose
-      .replace(/\d{4}(\s*[-–\/]\s*\d{2})?.*/, '') // v6.5.1: auch alleinstehendes Jahr (2026) abschneiden
-      .replace(/\b(HOME|AWAY|THIRD|FOURTH|GK|GOALKEEPER|FP|3RD|4TH)\b.*/i, '')
-      .replace(/\s+/g, ' ').trim();
-    result.team = vTeam || 'unknown';
-    result.season = vSeason;
-    result.kit_type = vType;
-    result.set_id = result.team + "_" + (result.season || 'noseason') + "_" + result.kit_type;
+  var result = { original: filename, part: null, team: null, season: null, kit_type: null, variant: '', label: '', is_long_socks: false, is_teamware: false, manufacturer: null, set_id: null };
+  // Das Teil steht am Anfang; sonst an beliebiger Stelle („shorts peabody26h" ist kein Trikot).
+  var pm = cleanName.match(/^(body|left[_\s]arm|right[_\s]arm|shorts|socks)/i) || cleanName.match(/(body|left[_\s]arm|right[_\s]arm|shorts|socks)/i);
+  if (!pm) return result;
+  result.part = pm[1].toLowerCase().replace(/\s/, '_');
+  // v7.1.0: Unterstriche hier zu Leerzeichen. Seit v7.0.1 kommen alle Namen so an, und die
+  // Regeln, die auf „_" bestanden (Recopa, _wc_la), griffen nicht mehr.
+  var name = normTitle(cleanName.replace(pm[1], '')).replace(/\s+/g, ' ').trim();
+  function done(team, season, extra) {
+    result.team = team.replace(/^[\s\-–\/]+|[\s\-–\/]+$/g, '') || 'unknown';
+    result.season = season || null;
+    result.set_id = result.team + '_' + (result.season || 'noseason') + '_' + (extra ? extra : (result.kit_type || 'none'));
     return result;
   }
-  // v6.3.9: Getrenntes Schema mit Trennzeichen (- – / _ Leerzeichen) und Saison als
-  // "YY-YY", "YYYY-YY" oder einzelnem 4-stelligen Block, z.B. "spartak-vn-26-27-a".
-  // Team darf Bindestriche enthalten. Ein EINZELNES 2-stelliges Jahr wird NICHT als
-  // Saison gewertet (zu mehrdeutig -> Fallthrough).
-  var sep = workingName.match(/^(.+?)[\s_\-–\/]+(\d{2,4})(?:[\s_\-–\/]+(\d{2}))?(?:[\s_\-–\/]+([a-z][a-z0-9]*))?[\s_\-–\/]*$/i);
+  // v6.3.6: Ausführliches Schema in Klartext, z.B. "FC Tokyo 2026 - 27 AWAY FP".
+  // FP = Feldspieler -> h/a/t; GK = Torwart -> gkh/gka/gkt.
+  // v7.1.0: auch zweistellige Spannen ("26-27 HOME") und Ordnungszahlen hinter einer Spanne ("26-27 3rd").
+  var up = name.toUpperCase(), ORD = /\b([1-4])(?:ST|ND|RD|TH)$/;
+  var span = name.match(/(\d{4}|\b\d{2})(?:\s*[-–\/]\s*|\s)(\d{2})\b/);
+  if (/\b(HOME|AWAY|THIRD|FOURTH|GK|GOALKEEPER|FP)\b/.test(up) || (span && ORD.test(up))) {
+    var isGK = /\bGK\b|\bGOALKEEPER\b/.test(up), ord = (up.match(/\b([1-4])(?:ST|ND|RD|TH)\b/) || [])[1];
+    var role = /\bAWAY\b/.test(up) ? 'a' : /\bTHIRD\b/.test(up) ? 't' : /\bFOURTH\b/.test(up) ? 'f' : /\bHOME\b/.test(up) ? 'h' : (kitTypeFromToken(ord) || '');
+    result.kit_type = !isGK ? (role || 'h') : (role === 'f' ? 'gk' : 'gk' + role);
+    var year = span ? null : name.match(/\d{4}(?!\d)/), at = span || year;
+    var words = /\b(HOME|AWAY|THIRD|FOURTH|GK|GOALKEEPER|FP|1ST|2ND|3RD|4TH)\b/gi;
+    // Wettbewerb hinter der Saison ("2026-27 ACLE 2nd") trennt das Set vom Ligatrikot.
+    var rest = at ? name.slice(at.index + at[0].length).replace(words, '').trim() : '';
+    if (/^[a-z][a-z ]*$/i.test(rest)) result.label = rest;
+    var team = (at ? name.slice(0, at.index) : name).replace(/\b(HOME|AWAY|THIRD|FOURTH|GK|GOALKEEPER|FP|3RD|4TH)\b.*/i, '');
+    return done(team, span ? span[1].slice(-2) + span[2] : year && year[0],
+      result.label ? result.kit_type + '-' + result.label.toLowerCase() : '');
+  }
+  // v6.3.9: Getrenntes Schema, Saison als "YY-YY", "YYYY-YY" oder vierstelliger Block,
+  // z.B. "spartak-vn-26-27-a". Ein EINZELNES zweistelliges Jahr ist zu mehrdeutig -> weiter unten.
+  var sep = name.match(/^(.+?)[\s\-–\/]+(\d{2,4})(?:[\s\-–\/]+(\d{2}))?(?:[\s\-–\/]+([a-z][a-z0-9]*))?[\s\-–\/]*$/i);
   if (sep && (sep[2].length === 4 || sep[3])) {
-    result.team = sep[1].replace(/[\s_\-–\/]+$/, '').trim();
-    result.season = sep[3]
-      ? ((sep[2].length === 4 ? sep[2].slice(2) : sep[2]) + sep[3]) // Jahr1(+Jahr2) -> "XXYY"
-      : sep[2];                                                     // einzelner 4-stelliger Block
-    var sRaw = (sep[4] || '').toLowerCase().replace(/([a-z]+)\d+$/i, '$1'); // Variantenziffer weg
-    // v6.14.0: auch Torwart-Stutzen können lang sein (gkhl, gkal, gktl, gkl).
-    if (result.part === 'socks' && sRaw.length > 1 && sRaw.slice(-1) === 'l' && /^(gk[hat]?|[haetf])l$/.test(sRaw)) {
-      result.is_long_socks = true; sRaw = sRaw.slice(0, -1);
+    applyKitType(result, sep[4]);
+    return done(sep[1], sep[3] ? sep[2].slice(-2) + sep[3] : sep[2]);
+  }
+  // Ab hier könnten Herstellervorlagen ("adidastiro23") wie Team + Saison aussehen.
+  var m;
+  if (!/^(nike|adidas|puma|umbro|kappa)/i.test(name)) {
+    // v6.8.1: Saison mit Bindestrich direkt am Team, z.B. "cskasofia26-27a".
+    if ((m = name.match(/^(.+?)(\d{2})[-–\/](\d{2})([a-z][a-z0-9]*)?$/i))) {
+      applyKitType(result, m[4]);
+      return done(m[1], m[2] + m[3]);
     }
-    if (sRaw === '' || sRaw === 'home')      result.kit_type = 'h';
-    else if (sRaw === 'away')                result.kit_type = 'a';
-    else if (sRaw === 'third')               result.kit_type = 't';
-    else if (sRaw === 'g' || sRaw === 'gkd') result.kit_type = 'gk';
-    else                                     result.kit_type = sRaw; // h,a,t,f,gk,gkh,gka,gkt
-    result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
+    // v6.8.3: Jubiläum, z.B. "djurgardens135y" -> keine Saison, Typ "y135".
+    if ((m = name.match(/^(.+?)(\d{2,3})y$/i))) { result.kit_type = 'y' + m[2]; return done(m[1], null); }
+    // v6.10.2: Copa Libertadores, <Team>L<Rolle><YY>[ <Variante>], z.B. "gremioLT17". Die
+    // Großschreibung zählt (kein /i), sonst träfe das „l" in „nacional". Vor der Zusatz-Regel.
+    if ((m = name.match(/^(.+?)L([HAT])(\d{2,4})(?: (\d+))?$/))) {
+      result.kit_type = { H: 'libh', A: 'liba', T: 'libt' }[m[2]]; result.variant = m[4] || '';
+      return done(m[1], m[3]);
+    }
+    // v6.11.1: zweite Schreibweise, z.B. "corinthians13H wc la"; ohne Rolle -> Heim.
+    if ((m = name.match(/^(.+?)(\d{2,4})([HAT])? wc la(?: (\d+))?$/i))) {
+      result.kit_type = 'lib' + (m[3] || 'h').toLowerCase(); result.variant = m[4] || '';
+      return done(m[1], m[2]);
+    }
+    // v6.10.0/v6.10.1: Saison+Typ mit nachgestelltem Zusatz. Ist der Zusatz eine Trikotnummer
+    // ("bohemians2026-3rd"), ist er der Typ; sonst bleibt er ein Label ("cisf16h recopa"), und
+    // die Rolle geht in die Set-Kennung ein, damit 16h und 16a getrennt bleiben.
+    if ((m = name.match(/^(.+?)(\d{2,4})([a-z]+\d*)?[\s\-]([a-z0-9]+)$/i))) {
+      var tok = m[4].toLowerCase();
+      result.kit_type = kitTypeFromToken(tok);
+      if (result.kit_type) return done(m[1], m[2]);
+      if (m[3]) applyKitType(result, m[3]);
+      var letter = result.kit_type;
+      result.kit_type = tok;
+      return done(m[1], m[2], (letter ? letter + '-' : '') + tok);
+    }
+    // Kompakt: "kaizerchiefs2627h", "kashima26tr".
+    if ((m = name.match(/^(.+?)(\d{4})([a-z][a-z0-9]*)$/i) || name.match(/^(.+?)(\d{2})([a-z][a-z0-9]*)$/i))) {
+      applyKitType(result, m[3]);
+      return done(m[1], m[2]);
+    }
+    // v6.3.4: vierstelliges Jahr am Ende ohne Typ -> Heim, z.B. "river1975".
+    if ((m = name.match(/^(.+?)(\d{4})$/))) { result.kit_type = 'h'; return done(m[1], m[2]); }
+  }
+  if (MANUFACTURER_RE.test(name) || /ultimate|park|challenge|striped|tiro/i.test(name)) {
+    result.is_teamware = true;
+    result.manufacturer = (name.match(MANUFACTURER_RE) || [])[1] || 'unknown';
+    result.set_id = 'teamware_' + result.manufacturer + '_' + name;
     return result;
   }
-  // v6.8.1: Kompakte Saison mit Bindestrich DIREKT an Team und Typ, ohne Trenner
-  // davor, z.B. "cskasofia26-27a" -> Team "cskasofia", Saison "2627", Typ "a".
-  // (Das getrennte Schema oben verlangt einen Trenner VOR dem ersten Jahr und
-  // greift hier daher nicht.)
-  var hyphenSeason = workingName.match(/^(.+?)(\d{2})[-–\/](\d{2})([a-z][a-z0-9]*)?$/i);
-  if (hyphenSeason && !/^(nike|adidas|puma|umbro|kappa)/i.test(hyphenSeason[1])) {
-	result.team = hyphenSeason[1].replace(/[\s_\-–\/]+$/, '').replace(/^[\s_\-–\/]+/, '').trim();
-	result.season = hyphenSeason[2] + hyphenSeason[3]; // "26"+"27" -> "2627"
-	var hkt = (hyphenSeason[4] || 'h').toLowerCase().replace(/([a-z]+)\d+$/i, '$1'); // Variantenziffer weg
-	// v6.14.0: auch Torwart-Stutzen können lang sein (gkhl, gkal, gktl, gkl).
-	if (result.part === 'socks' && hkt.length > 1 && hkt.slice(-1) === 'l' && /^(gk[hat]?|[haetf])l$/.test(hkt)) { result.is_long_socks = true; hkt = hkt.slice(0, -1); }
-	if (hkt === '' || hkt === 'home')      result.kit_type = 'h';
-	else if (hkt === 'away')               result.kit_type = 'a';
-	else if (hkt === 'third')              result.kit_type = 't';
-	else if (hkt === 'g' || hkt === 'gkd') result.kit_type = 'gk';
-	else                                   result.kit_type = hkt;
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  // v6.8.3: Jubiläums-/Jahre-Edition, z.B. "djurgardens135y" -> 135-Jahre-Edition.
-  // Schema <Team><Jahre>y (50/100/135/150…), KEINE Saison. Typ-Code "y<Jahre>".
-  var anniv = workingName.match(/^(.+?)(\d{2,3})y$/i);
-  if (anniv && !/^(nike|adidas|puma|umbro|kappa)/i.test(anniv[1])) {
-	result.team = anniv[1].replace(/^_+|_+$/g, '').replace(/[\s_\-–\/]+$/, '').trim();
-	result.season = null;                 // Jubiläumsedition hat keine Saison
-	result.kit_type = 'y' + anniv[2];     // z.B. "y135"
-	result.set_id = result.team + "_noseason_" + result.kit_type;
-	return result;
-  }
-  // v6.10.0: Kompakte Saison+Typ mit NACHGESTELLTEM Zusatz, z.B. "cisf16h_recopa"
-  // -> Team "cisf", Saison "16" (angezeigt als 2016), Zusatz "recopa". Der Zusatz nach
-  // "_"/"-" verhindert, dass die 2-/4-stelligen Saison-Regeln unten greifen (deren
-  // Typgruppe erlaubt keinen Unterstrich) -> bisher landete das in der generischen
-  // kitTypeMatch-Regel ("Cisf16h", keine Saison). Der Zusatz wird als sichtbarer Typ
-  // genutzt (behält das aussagekräftige Set-Label), die Rolle (h/a/t/gk) fließt in die
-  // Set-Kennung ein, damit z.B. "…16h_recopa" und "…16a_recopa" getrennt bleiben.
-  // v6.10.2: Copa-Libertadores-Trikots. Schema <Team>L<Rolle><YY>[_<Variante>], z.B.
-  // "gremioLT17" -> Team „gremio", Saison „17" (=2017), Typ Libertadores Ausweich.
-  // L = Libertadores; Rolle H/A/T = Heim/Auswärts/Ausweich. Groß-Schreibung von L UND
-  // Rolle ist entscheidend (KEIN /i-Flag), damit ein kleines „l" im Teamnamen
-  // (z.B. „nacional") nicht fälschlich greift. Optionaler „_<Ziffer>"-Variantenzähler.
-  // MUSS vor suffixSeason stehen, sonst würde „flaLH17_2" dort falsch als Zusatz „2"
-  // (= Auswärts) interpretiert.
-  var lib = workingName.match(/^(.+?)L([HAT])(\d{2,4})(?:_\d+)?$/);
-  if (lib && !/^(nike|adidas|puma|umbro|kappa)/i.test(lib[1])) {
-	result.team = lib[1].replace(/^[\s_\-–\/]+|[\s_\-–\/]+$/g, '').trim();
-	result.season = lib[3];
-	result.kit_type = { H: 'libh', A: 'liba', T: 'libt' }[lib[2]];
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  // v6.11.1: Zweite Libertadores-Schreibweise – Kennung als SUFFIX statt als „L" vor der
-  // Rolle: <Team><YY><Rolle>_wc_la, z.B. "corinthians13H_wc_la" -> Team „corinthians",
-  // Saison „13" (=2013), Typ Libertadores Heim. Rolle H/A/T optional (fehlt sie -> Heim);
-  // Rolle case-insensitiv, „_wc_la" ebenso. Optionaler „_<Ziffer>"-Variantenzähler.
-  // MUSS vor suffixSeason stehen, sonst würde dort „la" als freies Label gewertet.
-  var libWc = workingName.match(/^(.+?)(\d{2,4})([HAT])?_wc_la(?:_\d+)?$/i);
-  if (libWc && !/^(nike|adidas|puma|umbro|kappa)/i.test(libWc[1])) {
-	result.team = libWc[1].replace(/^[\s_\-–\/]+|[\s_\-–\/]+$/g, '').trim();
-	result.season = libWc[2];
-	result.kit_type = { h: 'libh', a: 'liba', t: 'libt' }[(libWc[3] || 'H').toLowerCase()];
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  // v6.10.1: Zusatz darf auch mit Ziffer beginnen (Ordinal „3rd"). Ist der Zusatz eine
-  // erkannte Trikotnummer (1st/2nd/3rd/4th, 1–4, home/away/third …), IST er der Trikottyp
-  // – z.B. "bohemians2026-3rd" -> Team „bohemians", Saison „2026", Typ „t" (Ausweich).
-  // Andernfalls bleibt er ein freies Label (z.B. „recopa") und die Rolle (h/a/t) fließt
-  // in die Set-Kennung, damit z.B. "…16h_recopa" und "…16a_recopa" getrennt bleiben.
-  var suffixSeason = workingName.match(/^(.+?)(\d{2,4})([a-z]+)?[_\-]([a-z0-9]+)$/i);
-  if (suffixSeason && !/^(nike|adidas|puma|umbro|kappa)/i.test(suffixSeason[1])) {
-	result.team = suffixSeason[1].replace(/^[\s_\-–\/]+|[\s_\-–\/]+$/g, '').trim();
-	result.season = suffixSeason[2];
-	var sfTok = suffixSeason[4].toLowerCase();
-	var sfType = kitTypeFromToken(sfTok);
-	if (sfType) {
-	  result.kit_type = sfType;                                       // Zusatz = Trikottyp (z.B. "3rd" -> "t")
-	  result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	} else {
-	  var sfLetter = normKitType((suffixSeason[3] || '').toLowerCase()); // h/a/t/gk … (kann leer sein)
-	  result.kit_type = sfTok;                                        // freies Label (z.B. "recopa")
-	  result.set_id = result.team + "_" + result.season + "_" + (sfLetter ? sfLetter + "-" : "") + sfTok;
-	}
-	return result;
-  }
-  var fourDigitMatch = workingName.match(/^(.+?)(\d{4})([a-z][a-z0-9]*)$/i);
-  if (fourDigitMatch && !/^(nike|adidas|puma|umbro|kappa)/i.test(fourDigitMatch[1])) {
-	result.team = fourDigitMatch[1].replace(/^_+|_+$/g, '').trim();
-	result.season = fourDigitMatch[2];
-	var kt = fourDigitMatch[3].toLowerCase();
-	if (result.part === 'socks' && kt.slice(-1) === 'l' && kt.length > 1) { result.is_long_socks = true; result.kit_type = kt.slice(0, -1); /* v5.3.1: strip variant digit h2→h */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, "$1"); } else { result.kit_type = kt; /* v5.3.1: strip variant digit h2→h, a2→a, gk2→gk */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, '$1'); if (result.kit_type === 'away') result.kit_type = 'a'; if (result.kit_type === 'home') result.kit_type = 'h'; if (result.kit_type === 'third') result.kit_type = 't'; if (result.kit_type === 'gk' || result.kit_type === 'g') result.kit_type = 'gk'; }
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  var twoDigitMatch = workingName.match(/^(.+?)(\d{2})([a-z][a-z0-9]*)$/i);
-  if (twoDigitMatch && !/^(nike|adidas|puma|umbro|kappa)/i.test(twoDigitMatch[1])) {
-	result.team = twoDigitMatch[1].replace(/^_+|_+$/g, '').trim();
-	result.season = twoDigitMatch[2];
-	var kt = twoDigitMatch[3].toLowerCase();
-	if (result.part === 'socks' && kt.slice(-1) === 'l' && kt.length > 1) { result.is_long_socks = true; result.kit_type = kt.slice(0, -1); /* v5.3.1: strip variant digit h2→h */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, "$1"); } else { result.kit_type = kt; /* v5.3.1: strip variant digit h2→h, a2→a, gk2→gk */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, '$1'); if (result.kit_type === 'away') result.kit_type = 'a'; if (result.kit_type === 'home') result.kit_type = 'h'; if (result.kit_type === 'third') result.kit_type = 't'; if (result.kit_type === 'gk' || result.kit_type === 'g') result.kit_type = 'gk'; }
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  // v6.3.4: 4-stellige Jahreszahl am Ende OHNE Typ-Suffix -> Heimtrikot (h) als Standard.
-  // Beispiel "River_1975" -> Team "River", Saison "1975", Typ "h".
-  var yearOnly4 = workingName.match(/^(.+?)(\d{4})$/);
-  if (yearOnly4 && !/^(nike|adidas|puma|umbro|kappa)/i.test(yearOnly4[1])) {
-	result.team = yearOnly4[1].replace(/^_+|_+$/g, '').trim();
-	result.season = yearOnly4[2];
-	result.kit_type = 'h';
-	result.set_id = result.team + "_" + result.season + "_" + result.kit_type;
-	return result;
-  }
-  if (/^(nike|adidas|puma|umbro|kappa|joma|macron|hummel|errea|jako)/i.test(workingName) || /ultimate|park|challenge|striped|tiro/i.test(workingName)) {
-	result.is_teamware = true;
-	result.manufacturer = (workingName.match(/^(nike|adidas|puma|umbro|kappa|joma|macron|hummel|errea|jako)/i) || [])[1] || 'unknown';
-	result.set_id = "teamware_" + result.manufacturer + "_" + workingName;
-	return result;
-  }
-  var kitTypeMatch = workingName.match(/^(.+?)([a-z]+)$/i);
-  if (kitTypeMatch) {
-	result.team = kitTypeMatch[1].replace(/^_+|_+$/g, '').trim();
-	var kt = kitTypeMatch[2].toLowerCase();
-	if (result.part === 'socks' && kt.slice(-1) === 'l' && kt.length > 1) { result.is_long_socks = true; result.kit_type = kt.slice(0, -1); /* v5.3.1: strip variant digit h2→h */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, "$1"); } else { result.kit_type = kt; /* v5.3.1: strip variant digit h2→h, a2→a, gk2→gk */ result.kit_type = result.kit_type.replace(/([a-z]+)\d+$/i, '$1'); if (result.kit_type === 'away') result.kit_type = 'a'; if (result.kit_type === 'home') result.kit_type = 'h'; if (result.kit_type === 'third') result.kit_type = 't'; if (result.kit_type === 'gk' || result.kit_type === 'g') result.kit_type = 'gk'; }
-	result.set_id = result.team + "_noseason_" + result.kit_type;
-	return result;
-  }
-  result.team = workingName || 'unknown';
-  result.set_id = result.team + "_unknown_unknown";
-  return result;
+  // v7.1.0: Ohne Saison nur ein bekanntes, abgetrenntes Typkürzel lösen. Vorher wurde
+  // "hullfch" zu Team „h", Typ „ullfch". Sonst ist der ganze Name das Team, ohne Typ.
+  if ((m = name.match(/^(.+)[\s\-](h|a|t|f|gk[hat]?)(\d*)$/i))) { applyKitType(result, m[2] + m[3]); return done(m[1], null); }
+  return done(name, null);
 }
 // Alle Filter AUSSER dem „Ausblenden-wenn-verwendet"-Filter (dieser braucht den Usage-Scan).
 // opts.skipKitType: den Trikottyp-Filter überspringen (für die Trikottyp-Dropdown-Zählung,
@@ -2612,8 +2471,9 @@ function getBaseFilteredFiles(opts) {
   // v6.7.0: „Datei-Updates ausblenden" – nur Dateien behalten, deren ERST-Upload
   // am/nach dem „nach"-Datum liegt. Reine Neu-Versionen alter Dateien fallen raus.
   // (firstUploadTs unbekannt -> behalten; keine Daten geladen -> kein Filter.)
-  if (ctrl.hideUpdates && ctrl.after) {
-    var afterMw = dayStartMw(ctrl.after);
+  // v7.1.0: mit dem Datum des Abrufs, nicht mit dem gerade eingetippten.
+  if (ctrl.hideUpdates && loadedAfter) {
+    var afterMw = dayStartMw(loadedAfter);
     filtered = filtered.filter(function(f) { return !f.firstUploadTs || f.firstUploadTs >= afterMw; });
   }
   if (!(opts && opts.skipSeason) && ctrl.seasonFilter && ctrl.seasonFilter !== '') {
@@ -2696,7 +2556,7 @@ function groupIntoKitsets(files) {
   files.forEach(function(file) {
 	var a = analyzeKitFilename(file.title);
 	if (!a.set_id) return;
-	if (!kitsets[a.set_id]) kitsets[a.set_id] = { id: a.set_id, team: a.team, season: a.season, kit_type: a.kit_type, is_teamware: a.is_teamware, manufacturer: a.manufacturer, parts: [], newest_date: null };
+	if (!kitsets[a.set_id]) kitsets[a.set_id] = { id: a.set_id, team: a.team, season: a.season, kit_type: a.kit_type, label: a.label, is_teamware: a.is_teamware, manufacturer: a.manufacturer, parts: [], newest_date: null };
 	var k = kitsets[a.set_id];
 	k.parts.push({ file: file, analysis: a });
 	var fd = mwToDate(file.uploadTs || file.touched); // v5.4.0: nach echtem Upload sortieren
@@ -2753,8 +2613,8 @@ function groupIntoTeams(files) {
     var sg = tg.seasons[seasonKey];
     // v6.12.0: nach set_id gruppieren, nicht nach Trikottyp. Damit trägt jedes
     // Kitset in der Teams-Ansicht denselben Schlüssel wie in der Kitset-Ansicht.
-    var kk = a.set_id || (safeId(a.team) + '_' + safeId(a.season) + '_' + (a.kit_type || 'unknown'));
-    if (!sg.kitsets[kk]) sg.kitsets[kk] = { id: kk, kit_type: a.kit_type, parts: [] };
+    var kk = a.set_id;
+    if (!sg.kitsets[kk]) sg.kitsets[kk] = { id: kk, team: a.team, kit_type: a.kit_type, label: a.label, parts: [] };
     sg.kitsets[kk].parts.push({ file: file, analysis: a });
     sg.total_parts++; tg.total_parts++;
     var fd = mwToDate(file.uploadTs || file.touched); // Team-Reihenfolge nach echtem Upload
@@ -2762,7 +2622,6 @@ function groupIntoTeams(files) {
   });
   return Object.keys(teams).map(function(k) { return teams[k]; }).sort(byNewestDateDesc);
 }
-function safeId(str) { if (!str) return 'unknown'; return str.replace(/[^a-zA-Z0-9_-]/g, '_'); }
 // v7.0.0: Gemeinsame Bausteine der drei Ansichten. Das Markup stand vorher dreifach und
 // die Stutzen-Regel doppelt im Code (die Kitset-Ansicht hinkte bis v6.13.0 hinterher).
 // Die Abhak-Buttons stehen direkt im Markup; bis v6.16.0 setzte sie ein MutationObserver
@@ -2779,25 +2638,60 @@ function fileCardHtml(file, labelHtml) {
     + '<div class="file-thumb"><img class="lazy-thumb" data-filename="' + usageEscAttr(file.title) + '" alt=""></div>'
     + '<div class="file-meta">' + fileMetaHtml(file) + '</div></div>';
 }
-// Teile in Figur-Reihenfolge; Kurzstutzen fallen weg, wenn es zum Kitset lange gibt.
+// Teile in Figur-Reihenfolge. Kurze Stutzen weichen langen derselben Variante; sie kommen
+// getrennt zurück, damit die Karte sie nennt und der Haken sie einschließt (v7.1.0).
 function kitsetParts(parts) {
   parts = parts.slice().sort(function(a, b) { return PART_ORDER.indexOf(a.analysis.part) - PART_ORDER.indexOf(b.analysis.part); });
-  var socks = parts.filter(function(p) { return p.analysis.part === 'socks'; });
-  if (socks.length > 1 && socks.some(function(p) { return p.analysis.is_long_socks; })) {
-    parts = parts.filter(function(p) { return p.analysis.part !== 'socks' || p.analysis.is_long_socks; });
-  }
-  return parts;
+  var hidden = parts.filter(function(p) {
+    return p.analysis.part === 'socks' && !p.analysis.is_long_socks && parts.some(function(q) { return q.analysis.is_long_socks && q.analysis.variant === p.analysis.variant; });
+  });
+  return { shown: parts.filter(function(p) { return hidden.indexOf(p) === -1; }), hidden: hidden };
 }
-function kitsetCardHtml(kitset, titleHtml, legacyKey, showUsage) {
-  var parts = kitsetParts(kitset.parts);
+// v7.1.0: „g1" und „g2" sind verschiedene Trikots im selben Set. Figur und Infobox-Code nehmen
+// nur Teile derselben Nummer. Teile ohne Nummer gelten als gemeinsam, wenn es dazu kein
+// unnummeriertes Trikot gibt (Trikot h1/h2 mit einer Hose h); sonst sind sie eine eigene Variante.
+function kitVariants(parts) {
+  var by = {};
+  parts.forEach(function(p) { var v = p.analysis.variant; (by[v] || (by[v] = [])).push(p); });
+  var keys = Object.keys(by).sort(function(a, b) { return a - b; }), base = by[''];
+  if (keys.length > 1 && base && !base.some(function(p) { return p.analysis.part === 'body'; })) {
+    keys = keys.filter(Boolean);
+    keys.forEach(function(v) {
+      base.forEach(function(p) { if (!by[v].some(function(q) { return q.analysis.part === p.analysis.part; })) by[v].push(p); });
+    });
+  }
+  return keys.map(function(v) { return { variant: v, parts: by[v] }; });
+}
+function kitTypeLabel(kt, label) {
+  return (kt ? kitTypeName(kt) || kt.toUpperCase() : t('kitType.none')) + (label ? ' (' + label + ')' : '');
+}
+function kitsetCardHtml(kitset, title, showUsage) {
+  var split = kitsetParts(kitset.parts), parts = split.shown;
   var partsHtml = parts.map(function(p) {
     var label = (p.analysis.part === 'socks' && p.analysis.is_long_socks) ? t('part.socksLong') : partName(p.analysis.part);
-    return fileCardHtml(p.file, label);
+    return fileCardHtml(p.file, label + (p.analysis.variant ? ' ' + p.analysis.variant : ''));
   }).join('');
-  return '<div class="kitset-card" data-kitset-id="' + usageEscAttr(kitset.id) + '" data-legacy-kitset-id="' + usageEscAttr(legacyKey) + '" data-kit-type="' + usageEscAttr(kitset.kit_type || 'unknown') + '">'
-    + '<div class="kitset-header">' + checkBtnHtml('kitset-check-btn') + '<div class="kitset-title">' + titleHtml + '</div><div class="kitset-subtitle">' + tp('label.parts', parts.length) + '</div></div>'
-    + buildKitFigureHtml(parts) + '<div class="kitset-parts">' + partsHtml + '</div>'
+  var extra = split.hidden.map(function(p) {
+    return ', <a class="extra-file" data-file="' + usageEscAttr(p.file.title) + '" data-ts="' + usageEscAttr(p.file.uploadTs || p.file.touched || '')
+      + '" href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file.title) + '" target="_blank" rel="noopener noreferrer">' + t('label.shortSocks') + '</a>';
+  }).join('');
+  var variants = kitVariants(parts);
+  var figures = variants.map(function(v) {
+    return '<div class="kit-variant">' + buildKitFigureHtml(v.parts)
+      + (variants.length > 1 ? '<div class="kit-variant-name">' + t('kit.variant', { n: v.variant || '–' }) + '</div>' : '') + '</div>';
+  }).join('');
+  return '<div class="kitset-card" data-name="' + usageEscAttr(title.indexOf(teamName(kitset.team)) === 0 ? title : teamName(kitset.team) + ' ' + title) + '" data-kitset-id="' + usageEscAttr(kitset.id) + '" data-kit-type="' + usageEscAttr(kitset.kit_type || 'unknown') + '">'
+    + '<div class="kitset-header">' + checkBtnHtml('kitset-check-btn') + '<div class="kitset-title">' + usageEscAttr(title) + '</div><div class="kitset-subtitle">' + tp('label.parts', parts.length) + extra + '</div></div>'
+    + '<div class="kit-figures">' + figures + '</div><div class="kitset-parts">' + partsHtml + '</div>'
     + (showUsage ? '<div class="kitset-usage" data-usage-pending="1"></div>' : '') + '</div>';
+}
+function teamName(team) { return team ? team.charAt(0).toUpperCase() + team.slice(1) : t('label.unknown'); }
+// v7.1.0: Dateien, die keine Ansicht einordnen kann, am Ende der Liste statt gar nicht.
+function restGroupHtml(files) {
+  if (!files.length) return '';
+  return '<div class="team-group rest-group" data-name="' + t('rest.title') + '"><div class="team-header"><div class="team-title">' + t('rest.title') + '</div><div class="team-subtitle">'
+    + t('rest.subtitle', { n: files.length }) + '</div>' + checkBtnHtml('team-check-btn') + '</div><div class="kitset-parts">'
+    + files.map(function(f) { return fileCardHtml(f, usageEscAttr(f.title)); }).join('') + '</div></div>';
 }
 function renderTeams() {
   var filteredFiles = getFilteredFiles();
@@ -2806,7 +2700,8 @@ function renderTeams() {
   if (!grid) return;
   grid.className = "grid";
   grid.innerHTML = "";
-  if (teams.length === 0) { setNotice(isDataLoaded ? t('notice.noTeamsFiltered') : t('notice.noTeamsFound')); return; }
+  var rest = filteredFiles.filter(function(f) { var a = analyzeKitFilename(f.title); return !a.team || a.is_teamware; });
+  if (!filteredFiles.length) { setNotice(isDataLoaded ? t('notice.noTeamsFiltered') : t('notice.noTeamsFound')); return; }
   setNotice(tp('notice.teamsFound', teams.length));
   var showUsage = readControls().showUsage; // v6.8.0: Inline-Verwendung pro Kitset
   function seasonLabel(code) {
@@ -2815,14 +2710,13 @@ function renderTeams() {
     return label.indexOf('/') === -1 ? t('season.prefix', { label: label }) : label;
   }
   teams.forEach(function(team) {
-    var safeTeam = safeId(team.team);
     var seasonKeys = Object.keys(team.seasons).sort(function(a, b) { return seasonSortValue(team.seasons[b].season) - seasonSortValue(team.seasons[a].season); });
     var seasonCount = seasonKeys.length;
     var teamCard = document.createElement("div");
     teamCard.className = "team-group";
-    teamCard.setAttribute("data-team-id", safeTeam);
+    teamCard.setAttribute("data-name", teamName(team.team));
     var subtitle = seasonCount + " " + (seasonCount === 1 ? t('label.seasonSingular') : t('label.seasonPlural')) + " • " + tp('label.parts', team.total_parts);
-    teamCard.innerHTML = "<div class=\"team-header\"><div class=\"team-title\">" + usageEscAttr(team.team.charAt(0).toUpperCase() + team.team.slice(1)) + "</div><div class=\"team-subtitle\">" + subtitle + "</div><button type=\"button\" class=\"team-check-btn\" data-team-id=\"" + safeTeam + "\" role=\"checkbox\" aria-checked=\"false\" aria-label=\"" + usageEscAttr(t('aria.markDone')) + "\"></button></div><div class=\"team-kits\"></div>";
+    teamCard.innerHTML = "<div class=\"team-header\"><div class=\"team-title\">" + usageEscAttr(teamName(team.team)) + "</div><div class=\"team-subtitle\">" + subtitle + "</div>" + checkBtnHtml('team-check-btn') + "</div><div class=\"team-kits\"></div>";
     var teamKits = teamCard.querySelector(".team-kits");
     seasonKeys.forEach(function(sk) {
       var sg = team.seasons[sk];
@@ -2833,8 +2727,8 @@ function renderTeams() {
         return (KIT_TYPE_ORDER[ka] || 999) - (KIT_TYPE_ORDER[kb] || 999) || ka.localeCompare(kb) || a.localeCompare(b);
       });
       var kitsetsHtml = setKeys.map(function(sid) {
-        var k = sg.kitsets[sid], kt = k.kit_type || 'unknown';
-        return kitsetCardHtml(k, usageEscAttr(kitTypeName(kt) || kt.toUpperCase()), legacyTeamsViewKitsetKey(team.team, sg.season, kt), showUsage);
+        var k = sg.kitsets[sid];
+        return kitsetCardHtml(k, kitTypeLabel(k.kit_type, k.label), showUsage);
       }).join('');
       var block = document.createElement("div");
       block.className = "season-block";
@@ -2843,6 +2737,7 @@ function renderTeams() {
     });
     grid.appendChild(teamCard);
   });
+  grid.insertAdjacentHTML('beforeend', restGroupHtml(rest));
 }
 function renderKitsets() {
   var filteredFiles = getFilteredFiles();
@@ -2851,15 +2746,14 @@ function renderKitsets() {
   if (!grid) return;
   grid.className = "grid kitset-grid"; // v6.2.1: Kitsets nebeneinander wie in der Infobox
   grid.innerHTML = "";
-  if (kitsets.length === 0) { setNotice(isDataLoaded ? t('notice.noKitsetsFiltered') : t('notice.noKitsetsFound')); return; }
+  var rest = filteredFiles.filter(function(f) { return !analyzeKitFilename(f.title).set_id; });
+  if (!filteredFiles.length) { setNotice(isDataLoaded ? t('notice.noKitsetsFiltered') : t('notice.noKitsetsFound')); return; }
   setNotice(tp('notice.kitsetsFound', kitsets.length));
   var showUsage = readControls().showUsage; // v6.8.0: Inline-Verwendung pro Kitset
-  // v6.12.0: data-legacy-kitset-id ist der Schlüssel, unter dem dieses Kitset bis v6.11.1
-  // in der Teams-Ansicht abgehakt worden sein könnte – nur zum Wiedererkennen alter Haken.
   grid.innerHTML = kitsets.map(function(kitset) {
-	var title = (kitset.team ? usageEscAttr(kitset.team.charAt(0).toUpperCase() + kitset.team.slice(1)) : t('label.unknown')) + (kitset.season ? " " + formatSeasonLabel(kitset.season) : "") + (kitset.kit_type ? " " + usageEscAttr(kitTypeName(kitset.kit_type) || kitset.kit_type) : "");
-	return kitsetCardHtml(kitset, title, legacyTeamsViewKitsetKey(kitset.team, kitset.season, kitset.kit_type || 'unknown'), showUsage);
-  }).join('');
+	var title = teamName(kitset.team) + (kitset.season ? " " + formatSeasonLabel(kitset.season) : "") + (kitset.kit_type ? " " + kitTypeLabel(kitset.kit_type, kitset.label) : "");
+	return kitsetCardHtml(kitset, title, showUsage);
+  }).join('') + restGroupHtml(rest);
 }
 function renderSingleFiles() {
   var filteredFiles = getFilteredFiles();
@@ -2913,9 +2807,12 @@ function rebuildUploadTsIndex() {
     kitUploadTsIndex[normTitle(f.title)] = String(f.uploadTs || f.touched || '');
   });
 }
-function kitColorKey(fn) {
+function uploadTsOf(fn) {
   if (!kitUploadTsIndex) rebuildUploadTsIndex();
-  var n = normTitle(fn), ts = kitUploadTsIndex[n] || '';
+  return kitUploadTsIndex[normTitle(fn)] || '';
+}
+function kitColorKey(fn) {
+  var n = normTitle(fn), ts = uploadTsOf(fn);
   return ts ? n + '|' + ts : n;
 }
 function saveKitColorCache() {
@@ -3000,14 +2897,19 @@ function pruneUsageCache(keep) {
   return drop;
 }
 
+// Warnung zum Browser-Speicher; nicht gespeicherte Haken gehen vor.
+var storageWarnKey = null;
+function showStorageWarning(key) {
+  storageWarnKey = key;
+  var el = document.getElementById('cacheWarning');
+  el.textContent = key ? t(key) : '';
+  el.hidden = !key;
+}
 function warnUsageCacheFull() {
   if (usageCacheWarned) return;
   usageCacheWarned = true;
   console.warn('[UsageCache] localStorage voll – Verwendungsdaten werden diese Sitzung nicht zwischengespeichert.');
-  var el = document.getElementById('cacheWarning');
-  if (!el) return;
-  el.textContent = t('warn.usageCacheFull');
-  el.hidden = false;
+  if (!storageWarnKey) showStorageWarning('warn.usageCacheFull');
 }
 
 // Schreibt einen Cache-Eintrag. Bei Quota-Fehler wird einmal aggressiv gestutzt
@@ -3208,6 +3110,7 @@ function usageWikiRank(w) {
 // v6.8.0 „Ausblenden-wenn-verwendet"-Filter: Zustand.
 var usageWikiMap = {};     // Dateiname -> { wikiHost: true, ... }
 var usageScanDone = false; // wurde die Verwendung für die aktuelle Ergebnisliste gescannt?
+var usageScanGaps = 0; // v7.1.0: Dateien, deren Verwendung nicht (vollständig) abrufbar war
 var usageScannedNames = {}; // v6.13.1: welche Dateien der Scan tatsächlich angefragt hat
 var activeUsageWikis = {}; // wikiHost -> true: in diesen Wikis bereits verwendete Dateien AUSBLENDEN
 // v6.8.0: Inline-Verwendung pro Kitset – lazy beim Sichtbarwerden (wie Thumbnails/Farben).
@@ -3283,7 +3186,7 @@ function fillKitsetUsage(el) {
   if (!files.length) { el.innerHTML = ''; return; }
   el.innerHTML = '<span class="ku-info">' + t('usage.inlineLoading') + '</span>';
   Promise.all([
-    fetchUsageForFiles(files).then(function(m) { return files.map(function(f) { return m[f]; }); }).catch(function() { return []; }),
+    fetchUsageForFiles(files).then(function(m) { return files.map(function(f) { return m[f]; }); }).catch(function() { return files.map(function() { return null; }); }),
     fetchCategoriesForFiles(files).catch(function() { return []; })
   ]).then(async function(res) {
       var results = res[0], cats = res[1];
@@ -3294,8 +3197,10 @@ function fillKitsetUsage(el) {
           if (u && u.url && !seen[u.url]) { seen[u.url] = 1; pages.push(u); }
         });
       });
-      var usageHtml;
-      if (!pages.length) {
+      var usageHtml, gaps = results.indexOf(null) !== -1;
+      if (!pages.length && gaps) {
+        usageHtml = '<span class="ku-none">⚠️ ' + t('usage.inlineFailed') + '</span>';
+      } else if (!pages.length) {
         usageHtml = '<span class="ku-none">📊 ' + t('usage.inlineNone') + '</span>';
       } else {
         pages = pages.map(function(u, i) { return { u: u, i: i }; })
@@ -3311,7 +3216,7 @@ function fillKitsetUsage(el) {
           return '<span class="ku-item">' + usageWikiMarker(u.wiki)
                + '<a href="' + usageEscAttr(u.url) + '" target="_blank" rel="noopener noreferrer">' + usageEscAttr(u.title.replace(/_/g, ' ')) + '</a></span>' + deHtml;
         }).join(', ');
-        usageHtml = '<span class="ku-label">📊 ' + t('usage.inlineLabel') + '</span> ' + links;
+        usageHtml = '<span class="ku-label">📊 ' + t('usage.inlineLabel') + '</span> ' + links + (gaps ? ' ' + t('usage.inlineGaps') : '');
       }
       var html = '<div class="ku-row">' + usageHtml + '</div>';
       // Zeile 2: Kategorien (nur wenn vorhanden)
@@ -3429,7 +3334,7 @@ async function scanAllCategories() {
   catScanDone = true; catScanProgress = null;
   catScanGaps = countCategoryGaps(titles);
   populateCategoryFilter();
-  if (Object.keys(excludedCats).length) { renderFiles(); schedulePostRender(); }
+  if (Object.keys(excludedCats).length) renderFiles();
 }
 // v7.0.1: Ein gescheiterter Block landete bisher nur in der Konsole, die Statuszeile
 // meldete trotzdem „fertig". Erfolgreich geholte Dateien stehen immer im Cache (auch mit
@@ -3479,10 +3384,10 @@ function onCategoryToggle(e) {
   if (cb.checked) delete excludedCats[cb.value]; else excludedCats[cb.value] = true;
   cb.closest('.cf-item').classList.toggle('cf-off', !cb.checked);
   saveExcludedCats();
+  updateFilterCount();
   setCategoryStatus(categorySummary(document.querySelectorAll('#catFilterList .cf-item').length));
   if (!isDataLoaded) return;
   renderFiles();
-  schedulePostRender();
 }
 
 // ── v6.8.0: „Ausblenden, wenn verwendet in …" ──────────────────────────────
@@ -3613,6 +3518,7 @@ async function scanAllUsage() {
   // (dessen finally greift wegen der fremden Generation nicht mehr) und
   // ensureUsageScan()/maybeRescanUsage() waren für den Rest der Sitzung tot.
   usageScanRunning = true;
+  usageScanGaps = 0;
   var BATCH = 50, done = 0, incomplete = 0, failed = 0, fromCache = 0;
   try {
     if (!total) { usageScanDone = true; return; }
@@ -3658,6 +3564,7 @@ async function scanAllUsage() {
       if (i + BATCH < total) await new Promise(function(r) { setTimeout(r, 120); });
     }
     if (incomplete) console.warn('[UsageScan] ' + incomplete + ' Datei(en) ohne gesichert vollständige Verwendung – nicht zwischengespeichert.');
+    usageScanGaps = failed + incomplete;
     if (failed) console.warn('[UsageScan] ' + failed + ' Datei(en) konnten nicht abgerufen werden – bleiben ungescannt.');
     if (fromCache) console.info('[UsageScan] ' + fromCache + ' von ' + total + ' Datei(en) aus dem Cache.');
     usageScanDone = true;
@@ -3713,7 +3620,7 @@ function maybeRescanUsage() {
   if (!missing) return;
   usageScanDone = false;
   startUsageScan()
-    .then(function() { setNotice(''); populateUsageChips(); renderFiles(); schedulePostRender(); })
+    .then(function() { setNotice(''); populateUsageChips(); renderFiles(); })
     .catch(function(err) { console.error('[UsageScan]', err); usageScanDone = true; });
 }
 // Chips aus den tatsächlich gefundenen Wikis bauen (sortiert de → en → pt → Commons → Rest).
@@ -3731,13 +3638,16 @@ function populateUsageChips() {
     Object.keys(usageWikiMap[title]).forEach(function(w) { counts[w] = (counts[w] || 0) + 1; });
   });
   var wikis = Object.keys(counts).sort(function(a, b) { return (usageWikiRank(a) - usageWikiRank(b)) || a.localeCompare(b); });
-  if (!wikis.length) { box.innerHTML = '<span class="uf-empty">' + t('usage.filterNone') + '</span>'; return; }
+  // v7.1.0: Lücken nennen, statt „Keine Verwendungen gefunden" zu behaupten.
+  var gapsHtml = usageScanGaps ? '<span class="uf-empty">⚠️ ' + t('usage.filterGaps', { n: usageScanGaps }) + '</span>'
+    + '<button type="button" class="uf-load" onclick="usageScanDone = false; loadUsageCountries()">' + t('usage.retry') + '</button>' : '';
+  if (!wikis.length) { box.innerHTML = gapsHtml || '<span class="uf-empty">' + t('usage.filterNone') + '</span>'; return; }
   box.innerHTML = wikis.map(function(w) {
     var on = activeUsageWikis[w] ? ' uf-on' : '';
     return '<button type="button" class="uf-chip' + on + '" data-wiki="' + usageEscAttr(w)
       + '" title="' + usageEscAttr(w) + '" onclick="toggleUsageWiki(this.getAttribute(\'data-wiki\'))">'
       + usageWikiMarker(w) + '<span class="uf-count">' + counts[w] + '</span></button>';
-  }).join('');
+  }).join('') + gapsHtml;
 }
 // Button „Länder laden": Scan starten, dann Chips zeigen.
 async function loadUsageCountries() {
@@ -3773,6 +3683,10 @@ function renderFiles() {
   if (viewMode === 'teams') renderTeams();
   else if (viewMode === 'kitsets') renderKitsets();
   else renderSingleFiles();
+  // v7.1.0: Erledigtes sofort ausblenden, vor den Observern. Vorher lief das 200 ms später:
+  // Erledigte Karten blitzten auf und lösten Anfragen für Bilder und Verwendung aus.
+  applyCompletedState();
+  updateStats();
   // v5.3.0: Thumbnails via IntersectionObserver on-demand laden
   setupThumbObserver();
   // v6.1: Kit-Figuren-Farben lazy erkennen (nur Teams-/Trikotsets-Ansicht hat Figuren).
@@ -3842,6 +3756,7 @@ async function resolveUploadInfo(titles, onProgress) {
       if (isAbort(err)) throw err;   // v6.15.0: Abbruch ist kein Batch-Fehler
       // Netzwerk-/API-Fehler: betroffene Dateien bleiben unentschieden und
       // werden von den Aufrufern sicherheitshalber BEHALTEN (kein Datenverlust).
+      uploadInfoFailed += chunk.length;
       console.error('[UploadInfo] Batch-Fehler:', err);
     }
     if (onProgress) onProgress(Math.min(i + BATCH, titles.length), titles.length);
@@ -3883,6 +3798,7 @@ async function resolveUploadInfo(titles, onProgress) {
   }
   return uploadMap;
 }
+var uploadInfoFailed = 0; // Dateien ohne Upload-Daten im laufenden Abruf (fetchData setzt zurück)
 
 /**
  * v5.4.0 – Behält nur Dateien, deren jüngster ECHTER Datei-Upload am/nach dem
@@ -4059,6 +3975,7 @@ async function fetchFromCommons(ctrl, opts) {
   var PAGE = 100;
   var byName = {};
   var incompleteParts = 0;   // v6.13.1: Zahl der abgebrochenen Teilabfragen
+  var lastError = null;
 
   // v7.0.0: Jede der fünf Titelsuchen darf bis zum vollen Limit laufen; gekürzt wird am
   // Ende über alle hinweg auf die neuesten Dateien (capFiles). Mit einem gemeinsamen
@@ -4117,7 +4034,7 @@ async function fetchFromCommons(ctrl, opts) {
     } catch (e) {
       if (isAbort(e)) throw e;   // v6.15.0: Abbruch geht durch, auch wenn ein Teilergebnis bliebe
       // v6.13.1: Ein gescheiterter Strom darf die vier anderen nicht mitreißen.
-      incompleteParts++;
+      incompleteParts++; lastError = e;
       console.error('[Commons-Suche] Strom "' + phrase + '" abgebrochen:', e);
     }
   }
@@ -4131,7 +4048,7 @@ async function fetchFromCommons(ctrl, opts) {
       .filter(function(nm) { return !byName[nm]; });
   } catch (e) {
     if (isAbort(e)) throw e;
-    incompleteParts++;
+    incompleteParts++; lastError = e;
     console.error('[Commons-Kategorien] Durchlauf abgebrochen:', e);
   }
   if (catTitles.length) {
@@ -4149,14 +4066,14 @@ async function fetchFromCommons(ctrl, opts) {
   }
 
   var out = Object.keys(byName).map(function(k) { return byName[k]; });
-  setNotice(incompleteParts
-    ? t('notice.commonsPartial', { n: out.length, fail: incompleteParts })
-    : t('notice.commonsDone', { n: out.length }));
+  // v7.1.0: Nichts gefunden und jede Teilabfrage gescheitert ist ein Fehler, kein leeres Ergebnis.
+  if (!out.length && incompleteParts > COMMONS_TITLE_PHRASES.length) throw lastError;
   // v6.12.1: Als Rohzahl die BEHALTENEN Treffer melden, nicht die Zahl der
   // durchsuchten Suchtreffer. Sonst schlägt die Limit-Warnung fast immer an,
   // obwohl nichts abgeschnitten wurde.
   // resolved: true -> die Upload-Daten hängen bereits an, kein zweiter Durchlauf nötig.
-  return { files: noCap ? out : capFiles(out, cap), rawCount: out.length, resolved: true };
+  return { files: noCap ? out : capFiles(out, cap), rawCount: out.length, resolved: true,
+    warnings: incompleteParts ? [['notice.commonsPartial', { fail: incompleteParts }]] : [] };
 }
 
 // v6.13.0: Beide Quellen nacheinander, zusammengeführt über den Dateinamen.
@@ -4167,17 +4084,18 @@ async function fetchFromBoth(ctrl) {
   var byName = {};
   // v6.13.1: Auch der Commons-Teil kann scheitern. Vorher riss er den ganzen
   // Abruf mit, obwohl PetScan noch hätte liefern können.
-  var commonsFailed = false;
+  var commonsFailed = false, warnings = [];
   try {
     var commons = await fetchFromCommons(ctrl, { noCap: true });
     commons.files.forEach(function(f) { byName[normTitle(f.title)] = f; });
+    warnings = commons.warnings;
   } catch (e) {
     if (isAbort(e)) throw e;
     commonsFailed = true;
     console.error('[Quelle beide] Commons-Teil fehlgeschlagen:', e);
   }
 
-  var petFailed = false, added = 0;
+  var petFailed = false;
   try {
     var pet = await fetchFromPetScan(ctrl);
     var extra = pet.files.filter(function(r) { return r && r.title && !byName[normTitle(r.title)]; });
@@ -4185,7 +4103,7 @@ async function fetchFromBoth(ctrl) {
       var resolved = await filterByRealUpload(extra, ctrl.after);
       resolved.forEach(function(f) {
         var k = normTitle(f.title);
-        if (!byName[k]) { byName[k] = f; added++; }
+        if (!byName[k]) byName[k] = f;
       });
     }
   } catch (e) {
@@ -4197,10 +4115,9 @@ async function fetchFromBoth(ctrl) {
   if (commonsFailed && petFailed) throw new Error('Beide Quellen fehlgeschlagen');
 
   var out = Object.keys(byName).map(function(k) { return byName[k]; });
-  var doneKey = petFailed ? 'notice.bothPetscanFailed'
-    : (commonsFailed ? 'notice.bothCommonsFailed' : 'notice.bothDone');
-  setNotice(t(doneKey, { n: out.length, extra: added }));
-  return { files: capFiles(out, ctrl.limit), rawCount: out.length, resolved: true };
+  if (petFailed) warnings = warnings.concat([['notice.bothPetscanFailed', { n: out.length }]]);
+  if (commonsFailed) warnings = warnings.concat([['notice.bothCommonsFailed', { n: out.length }]]);
+  return { files: capFiles(out, ctrl.limit), rawCount: out.length, resolved: true, warnings: warnings };
 }
 
 // v6.12.0: Warnen, wenn die Quelle sichtbar hinter dem heutigen Stand liegt.
@@ -4246,6 +4163,9 @@ async function fetchData() {
   var fw = document.getElementById('freshWarning');
   var prevFresh = fw ? [fw.textContent, fw.hidden] : null;
   if (fw) { fw.textContent = ''; fw.hidden = true; }
+  var prevWarnings = fetchWarnings;
+  setFetchWarnings([]);
+  uploadInfoFailed = 0;
   try {
 	var res = (ctrl.dataSource === 'petscan') ? await fetchFromPetScan(ctrl)
 	        : (ctrl.dataSource === 'both')    ? await fetchFromBoth(ctrl)
@@ -4264,15 +4184,18 @@ async function fetchData() {
 	  files = await filterByRealUpload(files, ctrl.after);
 	}
 	allFiles = files;
+	loadedAfter = ctrl.after;
 	// v6.11.1: Roh-Trefferzahl VOR allen Filtern mit dem Limit vergleichen.
 	setLimitWarning(res.rawCount, ctrl.limit);
 	updateFreshWarning(allFiles, ctrl.dataSource);
+	setFetchWarnings((res.warnings || []).concat(uploadInfoFailed ? [['notice.uploadGaps', { n: uploadInfoFailed }]] : []));
 	isDataLoaded = true;
 	// v6.14.0: Der Farb-Cache hängt am Upload-Zeitstempel; der Index muss zur neuen
 	// Ergebnisliste passen, bevor die ersten Figuren eingefärbt werden.
 	rebuildUploadTsIndex();
-	// v6.13.0: Tag des letzten erfolgreichen Abrufs für „Seit dem letzten Besuch".
-	rememberFetchDay();
+	// v6.13.0: Tag des letzten Abrufs für „Seit dem letzten Besuch". v7.1.0: nur wenn nichts
+	// fehlt, sonst überspränge der Knopf die Lücke.
+	if (!fetchWarnings.length && !lastLimitReached) rememberFetchDay();
 	refreshSinceLastVisitButton();
 	// v6.8.0: Usage-Scan für die neue Ergebnisliste zurücksetzen.
 	resetUsageScan();
@@ -4282,48 +4205,37 @@ async function fetchData() {
 	populateKitTypeFilter();
 	populateUsageChips();
 	renderFiles();
-	schedulePostRender();
 	// v6.16.0: Kategorien aller Dateien im Hintergrund holen, danach Liste + Filter.
-	scanAllCategories().catch(function(err) { console.error('[CatScan]', err); });
-	// v6.11.0: Nach Abschluss benachrichtigen, falls der Tab nicht im Blick ist.
-	// v6.13.2: Die tatsächlich angezeigte Zahl melden, nicht alle Rohtreffer –
-	// „nur Trikotteile" und „Dateiupdates ausblenden" hatten gefehlt.
-	notifySearchDone(getFilteredFiles().length);
+	var scans = [];
+	var catScan = scanAllCategories().catch(function(err) { console.error('[CatScan]', err); });
+	if (Object.keys(excludedCats).length) scans.push(catScan);
 	// Bei aktivem Ausschluss-Filter die Verwendung IM HINTERGRUND scannen und
 	// danach neu filtern – die Oberfläche bleibt sofort nutzbar.
 	if (Object.keys(activeUsageWikis).length) {
 	  var scan = startUsageScan(), scanGen = usageScanGen;
-	  scan
+	  scans.push(scan
 	    .then(function() { if (scanGen !== usageScanGen) return; setNotice(''); populateUsageChips(); applyFilters(); })
-	    .catch(function(err) { console.error('[UsageScan]', err); usageScanDone = true; });
+	    .catch(function(err) { console.error('[UsageScan]', err); usageScanDone = true; }));
 	}
+	// v6.11.0: Nach Abschluss benachrichtigen. v7.1.0: erst wenn die aktiven Hintergrund-
+	// Filter stehen, und nur mit der Zahl der noch nicht erledigten Dateien.
+	Promise.all(scans).then(function() {
+	  if (allFiles !== files) return; // inzwischen läuft ein neuerer Abruf
+	  notifySearchDone(getFilteredFiles().filter(function(f) { return !isFileCompleted(f.title, uploadTsOf(f.title)); }).length);
+	});
   } catch (e) {
+	// v7.1.0: Auch nach einem Fehler bleiben die bisherige Liste und ihre Limit-/Aktualitäts-
+	// warnung stehen (allFiles wird erst nach dem letzten await ersetzt).
+	lastRawResultCount = prevLimit[0]; lastLimitReached = prevLimit[1]; updateLimitWarning();
+	if (fw && prevFresh) { fw.textContent = prevFresh[0]; fw.hidden = prevFresh[1]; }
 	if (RUN && RUN.ctl.signal.aborted && isAbort(e)) {
-	  // v6.15.0: Abbruch durch den Nutzer – keine Fehlermeldung, die bisherige Liste und
-	  // ihre Warnungen bleiben, Tag des letzten Abrufs und Benachrichtigung entfallen.
-	  lastRawResultCount = prevLimit[0]; lastLimitReached = prevLimit[1]; updateLimitWarning();
-	  if (fw && prevFresh) { fw.textContent = prevFresh[0]; fw.hidden = prevFresh[1]; }
+	  // v6.15.0: Abbruch durch den Nutzer – keine Fehlermeldung.
+	  setFetchWarnings(prevWarnings);
 	  setNotice(t('notice.cancelled'));
 	} else {
-	console.error("Fehler in fetchData:", e);
-	allFiles = [];
-	isDataLoaded = false;
-	// v6.13.1: Ohne Neuzeichnen blieb die alte Trefferliste stehen, obwohl die
-	// Daten verworfen wurden – die Anzeige log dann über den Zustand.
-	resetUsageScan();
-	catScanGen++; catScanDone = false; catScanProgress = null; catScanGaps = 0;
-	try {
-	  populateSeasonFilter();
-	  populateKitTypeFilter();
-	  populateUsageChips();
-	  populateCategoryFilter();
-	  renderFiles();
-	  updateStats();
-	} catch (e2) { console.error('[fetchData] Neuzeichnen nach Fehler:', e2); }
-	// v6.13.2: Die Meldung ZULETZT setzen. renderFiles() schreibt im Leerfall
-	// „Keine Teams gefunden." in dieselbe Zeile und verdeckte damit seit v6.13.1
-	// jede Fehlerursache; sie stand nur noch in der Konsole.
-	setNotice(t('notice.error', { msg: e.message }));
+	  console.error("Fehler in fetchData:", e);
+	  setNotice('');
+	  setFetchWarnings([['notice.error', { msg: e.message }]].concat(isDataLoaded ? [['notice.listKept']] : []));
 	}
   } finally {
 	progEnd();
@@ -4360,17 +4272,6 @@ var CI_LINE_ORDER = ['pattern_la','pattern_b','pattern_ra','pattern_sh','pattern
 // 4=Viertes). Torwart-Trikots dahinter (kein Standard-Slot in der Vereins-Infobox).
 var CI_KIT_NUMBER = { h: 1, a: 2, t: 3, f: 4, e: 5, gkh: 6, gka: 7, gkt: 8, gk: 9, gkd: 9 };
 var CI_IMG_TIMEOUT_MS = 6000;
-
-/** Teil-Kürzel aus einem Dateinamen ableiten ("Kit_left_arm_x.png" -> "la"). */
-function ciPartFromFilename(fn) {
-  var s = (fn || '').toLowerCase();
-  if (/left[_\s]arm/.test(s))  return 'la';
-  if (/right[_\s]arm/.test(s)) return 'ra';
-  if (/body/.test(s))          return 'b';
-  if (/shorts/.test(s))        return 'sh';
-  if (/socks/.test(s))         return 'so';
-  return null;
-}
 
 /** Pattern-Token aus Dateiname ("Kit_body_kaizerchiefs2627h.png" -> "_kaizerchiefs2627h"). */
 function ciTokenFromFilename(fn) {
@@ -4538,16 +4439,22 @@ async function ciBuildInfoboxCode(teamGroup) {
   var kitsetCards = Array.prototype.slice.call(teamGroup.querySelectorAll('.kitset-card'));
   if (!kitsetCards.length) return '';
 
-  // 1) Alle Dateinamen einsammeln (für einen einzigen API-Aufruf).
-  var allFilenames = [];
-  var kits = kitsetCards.map(function(card) {
-    var byPart = {}; // 'la' -> filename
-    Array.prototype.slice.call(card.querySelectorAll('.file-card[data-file]')).forEach(function(fc) {
-      var fn = fc.getAttribute('data-file');
-      var part = ciPartFromFilename(fn);
-      if (part && !byPart[part]) { byPart[part] = fn; allFilenames.push(fn); }
+  // 1) Alle Dateinamen einsammeln (für einen einzigen API-Aufruf). v7.1.0: ein Kit je Variante.
+  var allFilenames = [], kits = [];
+  kitsetCards.forEach(function(card) {
+    var variants = kitVariants(kitsetFilesOf(card).map(function(fn) { return { file: { title: fn }, analysis: analyzeKitFilename(fn) }; }));
+    variants.forEach(function(v) {
+      var byPart = {}; // 'la' -> filename
+      v.parts.forEach(function(p) {
+        var part = KIT_PART_TO_CELL[p.analysis.part];
+        if (part && !byPart[part]) { byPart[part] = p.file.title; allFilenames.push(p.file.title); }
+      });
+      kits.push({
+        type: card.getAttribute('data-kit-type'), parts: byPart,
+        // Kommentar nur, wenn sonst nicht zu erkennen wäre, welcher Block welches Trikot ist.
+        note: variants.length > 1 ? card.querySelector('.kitset-title').textContent + ', ' + t('kit.variant', { n: v.variant || '–' }) : ''
+      });
     });
-    return { type: card.getAttribute('data-kit-type'), parts: byPart };
   });
 
   // 2) Original-URLs holen und Farben je Datei parallel bestimmen.
@@ -4570,6 +4477,12 @@ async function ciBuildInfoboxCode(teamGroup) {
   kits.forEach(function(kit) {
     var fixed = CI_KIT_NUMBER[kit.type];
     if (fixed && !usedNumbers[fixed]) { kit.num = fixed; usedNumbers[fixed] = true; }
+  });
+  // v7.1.0: Weitere Varianten eines festen Typs hinter der höchsten Nummer, damit „Heim 2"
+  // nicht auf dem freien Platz für das Auswärtstrikot landet.
+  var highest = Math.max.apply(null, [0].concat(Object.keys(usedNumbers).map(Number)));
+  kits.forEach(function(kit) {
+    if (!kit.num && CI_KIT_NUMBER[kit.type]) { kit.num = ++highest; usedNumbers[highest] = true; }
   });
   var nextFree = 1;
   kits.forEach(function(kit) {
@@ -4594,6 +4507,7 @@ async function ciBuildInfoboxCode(teamGroup) {
     });
     // Socken-Fallback: keine Socken-Datei -> Farbe des Trikots (body) übernehmen.
     if (!byPart.so && colors.body) colors.socks = colors.body;
+    if (kit.note) lines.push('<!-- ' + kit.note.replace(/--+/g, '-') + ' -->');
 
     CI_LINE_ORDER.forEach(function(base) {
       var isPattern = base.indexOf('pattern_') === 0;
@@ -4713,197 +4627,74 @@ async function copyTeamInfobox(btn) {
 }
 
 // ================================================
-// === UNIFIED STORAGE SYSTEM – Schema v6 (Kitly v6.12.0) ===
+// === UNIFIED STORAGE SYSTEM – Schema v6 (seit v6.12.0) ===
 // ================================================
-// Warum sich das Schema geändert hat:
-//
-//  1. Der Team-Haken war nur der Vereinsname (safeId(team)), ohne Saison und
-//     ohne Zeitbezug. Einmal "Chelsea" abgehakt hieß: jedes künftige
-//     Chelsea-Trikot jeder Saison blieb dauerhaft ausgeblendet, auch Dateien,
-//     die es beim Abhaken noch gar nicht gab. Ein Team ist keine stabile
-//     Einheit, sein Inhalt wechselt mit jeder Abfrage. Der Team-Haken wird
-//     deshalb abgeleitet: alle Kitsets erledigt = Team erledigt.
-//  2. Der Kitset-Schlüssel ist jetzt in beiden Ansichten derselbe (set_id).
-//     Vorher nutzte die Teams-Ansicht "Team-Saison-Typ", die Kitset-Ansicht
-//     "Team_Saison_Typ"; ein Haken in der einen war in der anderen unsichtbar.
-//  3. Erledigte Einträge merken sich ihren Stand: ein Kitset die Dateien, die
-//     es beim Abhaken enthielt, eine Datei ihren Upload-Zeitstempel. Kommt ein
-//     Teil dazu oder eine neue Dateiversion, gilt der Eintrag wieder als offen.
-const STORAGE_KEY        = 'kitStorage_v6';
-const LEGACY_STORAGE_KEY = 'kitStorage_v5';
-const STORAGE_BACKUP_KEY = 'kitStorage_v5_backup';
-const SCHEMA_VERSION     = 6;
-const MAX_ENTRIES = 100000;
+// Erledigte Einträge merken sich ihren Stand: ein Kitset seine Dateien, eine Datei ihren
+// Upload-Zeitstempel. Kommt ein Teil oder eine neue Version dazu, ist der Eintrag wieder offen.
+// Ein Team hat keinen eigenen Eintrag: Sein Inhalt wechselt mit jeder Abfrage, ein Haken am
+// Vereinsnamen blendete auch künftige Saisons aus. Es gilt als erledigt, wenn alle Kitsets es sind.
+const STORAGE_KEY    = 'kitStorage_v6';
+const SCHEMA_VERSION = 6;
 
 // Einziger Abhak-Store.
 //   kitsets[setId] = { touched, files: [Dateiname, …] }  files leer = Stand unbekannt
 //   files[name]    = { touched, ts }                     ts = Upload-Zeitstempel beim Abhaken
-//   legacyKitsets[altSchlüssel] = true                   exakte Treffer aus Schema 5
 let completedItems = {
   v: SCHEMA_VERSION,
   kitsets: {},
-  files: {},
-  legacyKitsets: {}
+  files: {}
 };
 
 let showCompletedItems = false;
-// Ergebnis einer Migration beim Laden; wird nach dem Sprach-Setup als Hinweis angezeigt.
-let storageMigrationStats = null;
-
-// === SCHLÜSSEL ===
-// Kanonischer Kitset-Schlüssel ist die set_id aus der Dateinamen-Analyse, also über
-// Abfragen hinweg stabil und in beiden Ansichten identisch. Alle Stellen lesen sie
-// direkt über kitset.id bzw. dataset.kitsetId.
-// v6.13.2: Die nie aufgerufene Hilfsfunktion kitsetKeyOf() ist entfallen.
-// Schlüsselformat der Teams-Ansicht bis v6.11.1. Nur zum Wiedererkennen alter
-// Haken; in diesem Format wird nie wieder geschrieben.
-function legacyTeamsViewKitsetKey(team, season, kitType) {
-  return safeId(team) + '-' + safeId(season) + '-' + (kitType || 'unknown');
-}
 
 // === LADEN & SPEICHERN ===
-// Vorwärts-Migration beim Laden, nicht beim Speichern: lesen, Schema erkennen,
-// einmal umschreiben, danach erst die UI darauf loslassen. Gespeicherte Daten
-// gelten als nicht vertrauenswürdig (fremde Version, handeditiert, abgeschnitten).
+// Gespeicherte Daten gelten als nicht vertrauenswürdig (fremde Version, handeditiert,
+// abgeschnitten). v7.1.1: Die Übernahme aus Schema 5 (bis v6.11.1) ist entfallen.
 function loadStorage() {
-  completedItems = { v: SCHEMA_VERSION, kitsets: {}, files: {}, legacyKitsets: {} };
-  storageMigrationStats = null;
-
-  var raw = null;
-  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return; }
-
-  if (raw) {
-    try {
-      var d = JSON.parse(raw) || {};
-      if (d.kitsets       && typeof d.kitsets       === 'object') completedItems.kitsets       = d.kitsets;
-      if (d.files         && typeof d.files         === 'object') completedItems.files         = d.files;
-      if (d.legacyKitsets && typeof d.legacyKitsets === 'object') completedItems.legacyKitsets = d.legacyKitsets;
-    } catch (e) { /* defekt: Standardwerte, das Tool startet trotzdem */ }
-    return;
-  }
-
-  // Kein Schema-6-Stand vorhanden: einmalig aus Schema 5 übernehmen.
-  var old = null;
-  try { old = localStorage.getItem(LEGACY_STORAGE_KEY); } catch (e) { return; }
-  if (!old) return;
-
-  // Original nie verwerfen: erst sichern, dann migrieren.
+  completedItems = { v: SCHEMA_VERSION, kitsets: {}, files: {} };
   try {
-    if (!localStorage.getItem(STORAGE_BACKUP_KEY)) localStorage.setItem(STORAGE_BACKUP_KEY, old);
-  } catch (e) { /* Quota: Migration läuft trotzdem, nur ohne Backup */ }
-
-  try {
-    var o = JSON.parse(old) || {};
-    var nTeams = 0, nFiles = 0, nSets = 0;
-
-    if (o.files && typeof o.files === 'object') {
-      Object.keys(o.files).forEach(function(name) {
-        var e = o.files[name] || {};
-        completedItems.files[name] = { touched: e.touched || '', ts: '' };
-        nFiles++;
-      });
-    }
-
-    // Team-Haken auflösen: die beim Abhaken gespeicherte Dateiliste bleibt als
-    // Datei-Haken erhalten, der schädliche Team-Schlüssel selbst entfällt.
-    if (o.teams && typeof o.teams === 'object') {
-      Object.keys(o.teams).forEach(function(tid) {
-        var e = o.teams[tid] || {};
-        nTeams++;
-        (Array.isArray(e.files) ? e.files : []).forEach(function(name) {
-          if (!name || completedItems.files[name]) return;
-          completedItems.files[name] = { touched: e.touched || '', ts: '' };
-          nFiles++;
-        });
-      });
-    }
-
-    // In Schema 5 gab es zwei Kitset-Schlüsselformate, die sich nachträglich
-    // nicht sicher auseinanderhalten lassen. Statt zu raten wandert jeder alte
-    // Schlüssel in beide Töpfe; verglichen wird exakt, ein falsch einsortierter
-    // Schlüssel trifft schlicht nie.
-    if (o.kitsets && typeof o.kitsets === 'object') {
-      Object.keys(o.kitsets).forEach(function(kid) {
-        var e = o.kitsets[kid] || {};
-        completedItems.kitsets[kid] = { touched: e.touched || '', files: [] };
-        completedItems.legacyKitsets[kid] = true;
-        nSets++;
-      });
-    }
-
-    storageMigrationStats = { teams: nTeams, files: nFiles, sets: nSets, ok: true };
-    saveStorage();
-  } catch (e) {
-    // Unlesbar: Standardwerte nutzen. Das Original liegt weiterhin unter
-    // LEGACY_STORAGE_KEY bzw. STORAGE_BACKUP_KEY, nichts wird still gelöscht.
-    storageMigrationStats = { ok: false };
-  }
+    var d = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    if (d.kitsets && typeof d.kitsets === 'object') completedItems.kitsets = d.kitsets;
+    if (d.files   && typeof d.files   === 'object') completedItems.files   = d.files;
+  } catch (e) { /* defekt oder gesperrt: Standardwerte, das Tool startet trotzdem */ }
 }
 
+// v7.1.0: Die Haken sind die einzigen Daten, die sich nicht neu holen lassen. Ist der Speicher
+// voll, weichen zuerst die Zwischenspeicher; reicht das nicht, gibt es eine Warnung. Die alte
+// Grenze von 100.000 Einträgen ist entfallen: voll ist der Speicher schon bei rund 35.000.
 function saveStorage() {
-  try {
-    const total = Object.keys(completedItems.kitsets).length
-      + Object.keys(completedItems.files).length;
-    if (total > MAX_ENTRIES) cleanupOldEntries();
-    completedItems.v = SCHEMA_VERSION;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(completedItems));
-  } catch (e) { /* z.B. Quota – unkritisch */ }
-}
-
-function cleanupOldEntries() {
-  // Behalte die 80% neuesten Datei-Einträge; Kitsets und Alt-Schlüssel bleiben.
-  const maxKeep = Math.floor(MAX_ENTRIES * 0.8);
-  const entries = Object.keys(completedItems.files).map(function(k) {
-    return { key: k, val: completedItems.files[k] || {} };
-  });
-  entries.sort(function(a, b) {
-    return new Date(b.val.touched || 0) - new Date(a.val.touched || 0);
-  });
-  const kept = {};
-  entries.slice(0, maxKeep).forEach(function(e) { kept[e.key] = e.val; });
-  completedItems.files = kept;
+  completedItems.v = SCHEMA_VERSION;
+  var json = JSON.stringify(completedItems);
+  try { localStorage.setItem(STORAGE_KEY, json); }
+  catch (e) {
+    pruneUsageCache(0);
+    try {
+      localStorage.removeItem(KIT_COLOR_CACHE_KEY);
+      localStorage.setItem(STORAGE_KEY, json);
+    } catch (e2) {
+      console.error('[Haken] nicht gespeichert:', e2);
+      showStorageWarning('warn.ticksNotSaved');
+      return;
+    }
+  }
+  if (storageWarnKey === 'warn.ticksNotSaved') showStorageWarning(null);
 }
 
 // === KITSET-FUNKTIONEN ===
-// currentFiles = die Dateinamen, die das Kitset jetzt enthält. Taucht später
-// eine Datei auf, die beim Abhaken nicht dabei war, gilt das Set wieder als offen.
-function markKitsetCompleted(setId, currentFiles) {
-  if (!setId) return;
-  completedItems.kitsets[setId] = {
-    touched: new Date().toISOString(),
-    files: Array.isArray(currentFiles) ? currentFiles.slice() : []
-  };
-  saveStorage();
-  applyCompletedState();
-  updateStats();
-}
-
-function unmarkKitsetCompleted(setId, legacyKey) {
-  var changed = false;
-  if (completedItems.kitsets[setId])       { delete completedItems.kitsets[setId];       changed = true; }
-  if (completedItems.legacyKitsets[setId]) { delete completedItems.legacyKitsets[setId]; changed = true; }
-  if (legacyKey && completedItems.legacyKitsets[legacyKey]) { delete completedItems.legacyKitsets[legacyKey]; changed = true; }
-  if (legacyKey && completedItems.kitsets[legacyKey])       { delete completedItems.kitsets[legacyKey];       changed = true; }
-  if (changed) {
-    saveStorage();
-    applyCompletedState();
-    updateStats();
-  }
-}
-
-function isKitsetCompleted(setId, currentFiles, legacyKey) {
+// currentFiles = die Dateinamen, die das Kitset jetzt enthält. Kommt ein Teil dazu oder eine
+// neue Version einer abgehakten Datei, ist das Set wieder offen. Sind alle Dateien erledigt,
+// ist es auch das Set (v7.1.0) – damit gelten alte Haken weiter, wenn der Parser ein Set
+// inzwischen unter einem anderen Schlüssel führt.
+function isKitsetCompleted(setId, currentFiles) {
+  var now = currentFiles || [];
+  if (now.some(function(n) { return findFileEntry(n) && !isFileCompleted(n, uploadTsOf(n)); })) return false;
+  if (now.length && now.every(findFileEntry)) return true;
   var entry = completedItems.kitsets[setId];
-  if (!entry) {
-    // Alter Haken aus Schema 5: Stand unbekannt, gilt als erledigt.
-    if (completedItems.legacyKitsets[setId]) return true;
-    if (legacyKey && (completedItems.legacyKitsets[legacyKey] || completedItems.kitsets[legacyKey])) return true;
-    return false;
-  }
+  if (!entry) return false;
   // v7.0.1: Beide Seiten normalisiert vergleichen. Haken aus der PetScan-Quelle trugen
   // Unterstriche; die Ergebnisliste ist jetzt einheitlich mit Leerzeichen.
   var known = (Array.isArray(entry.files) ? entry.files : []).map(normTitle);
-  if (!known.length) return true; // migrierter Eintrag ohne Stand, nicht künstlich wieder öffnen
-  var now = currentFiles || [];
+  if (!known.length) return true; // importierter Eintrag ohne Dateiliste, nicht künstlich wieder öffnen
   for (var i = 0; i < now.length; i++) {
     if (known.indexOf(normTitle(now[i])) === -1) return false; // neues Teil dazugekommen
   }
@@ -4911,19 +4702,6 @@ function isKitsetCompleted(setId, currentFiles, legacyKey) {
 }
 
 // === DATEI-FUNKTIONEN ===
-// ts = Upload-Zeitstempel der Datei beim Abhaken. Wird später eine neue Version
-// hochgeladen, ist die Datei wieder offen.
-function markFileCompleted(filename, ts) {
-  if (!filename) return;
-  completedItems.files[filename] = {
-    touched: new Date().toISOString(),
-    ts: ts || ''
-  };
-  saveStorage();
-  applyCompletedState();
-  updateStats();
-}
-
 // v6.13.1: Die API liefert denselben Dateinamen mal mit Unterstrich, mal mit
 // Leerzeichen. Gespeichert wurde, was gerade anlag – gelesen wurde nur exakt.
 // v7.0.1: Neue Haken haben immer Leerzeichen (normTitle); diese Varianten bleiben für
@@ -4947,18 +4725,6 @@ function findFileEntry(filename) {
   return null;
 }
 
-function unmarkFileCompleted(filename) {
-  var hit = false;
-  fileKeyVariants(filename).forEach(function(k) {
-    if (completedItems.files[k]) { delete completedItems.files[k]; hit = true; }
-  });
-  if (hit) {
-    saveStorage();
-    applyCompletedState();
-    updateStats();
-  }
-}
-
 function isFileCompleted(filename, ts) {
   var e = findFileEntry(filename);
   if (!e) return false;
@@ -4980,42 +4746,68 @@ function kitsetFilesOf(card) {
 }
 function isTeamCompleted(teamGroup) {
   var cards = teamKitsetsOf(teamGroup);
-  if (!cards.length) return false;
+  // Gruppe „Ohne Team": keine Kitsets, es zählen die Dateien.
+  if (!cards.length) return [].every.call(teamGroup.querySelectorAll('.file-card'), function(fc) { return isFileCompleted(fc.dataset.file, fc.dataset.ts); });
   for (var i = 0; i < cards.length; i++) {
-    if (!isKitsetCompleted(cards[i].dataset.kitsetId, kitsetFilesOf(cards[i]), cards[i].dataset.legacyKitsetId)) return false;
+    if (!isKitsetCompleted(cards[i].dataset.kitsetId, kitsetFilesOf(cards[i]))) return false;
   }
   return true;
 }
-function markTeamCompleted(teamGroup) {
-  var now = new Date().toISOString();
-  teamKitsetsOf(teamGroup).forEach(function(card) {
-    var files = kitsetFilesOf(card);
-    if (card.dataset.kitsetId) completedItems.kitsets[card.dataset.kitsetId] = { touched: now, files: files };
-    [].slice.call(card.querySelectorAll('.file-card')).forEach(function(fc) {
-      if (fc.dataset.file) completedItems.files[fc.dataset.file] = { touched: now, ts: fc.dataset.ts || '' };
-    });
+// v7.1.0: Ein Weg für Datei, Kitset und Team. root ist die Karte, deren Knopf geklickt wurde.
+// Vorher hakte der Set-Haken nur das Set ab, die Dateien blieben in der Einzelansicht offen.
+function tickTargets(root, sel) {
+  return (root.matches(sel) ? [root] : []).concat([].slice.call(root.querySelectorAll(sel)));
+}
+function markDone(root) {
+  var before = JSON.stringify(completedItems), now = new Date().toISOString();
+  tickTargets(root, '.kitset-card').forEach(function(card) {
+    completedItems.kitsets[card.dataset.kitsetId] = { touched: now, files: kitsetFilesOf(card) };
   });
+  tickTargets(root, '.file-card, .extra-file').forEach(function(el) {
+    completedItems.files[el.dataset.file] = { touched: now, ts: el.dataset.ts || '' };
+  });
+  ticksChanged();
+  showUndo(root.dataset.name || root.dataset.file, before, root);
+}
+function unmarkDone(root) {
+  tickTargets(root, '.kitset-card').forEach(function(card) {
+    delete completedItems.kitsets[card.dataset.kitsetId];
+  });
+  tickTargets(root, '.file-card, .extra-file').forEach(function(el) {
+    // v6.13.1: beide Schreibweisen entfernen, sonst bleibt ein Geister-Haken zurück.
+    fileKeyVariants(el.dataset.file).forEach(function(k) { delete completedItems.files[k]; });
+    // Ein Set mit einer offenen Datei ist nicht mehr erledigt.
+    delete completedItems.kitsets[analyzeKitFilename(el.dataset.file).set_id];
+  });
+  ticksChanged();
+  hideUndo();
+}
+function ticksChanged() {
   saveStorage();
   applyCompletedState();
   updateStats();
 }
-function unmarkTeamCompleted(teamGroup) {
-  teamKitsetsOf(teamGroup).forEach(function(card) {
-    delete completedItems.kitsets[card.dataset.kitsetId];
-    delete completedItems.legacyKitsets[card.dataset.kitsetId];
-    if (card.dataset.legacyKitsetId) {
-      delete completedItems.legacyKitsets[card.dataset.legacyKitsetId];
-      delete completedItems.kitsets[card.dataset.legacyKitsetId];
-    }
-    [].slice.call(card.querySelectorAll('.file-card')).forEach(function(fc) {
-      // v6.13.1: auch die andere Schreibweise entfernen, sonst bleibt ein
-      // Geister-Haken zurück, der die Datei später wieder ausblendet.
-      fileKeyVariants(fc.dataset.file).forEach(function(k) { delete completedItems.files[k]; });
-    });
-  });
-  saveStorage();
-  applyCompletedState();
-  updateStats();
+
+// v7.1.0: „Rückgängig" nach dem Abhaken. Merkt den ganzen Stand vor dem letzten Haken; ein
+// weiterer Haken ersetzt ihn. Die Uhr steht, solange Maus oder Fokus darauf sind.
+var undoTimer = null;
+function hideUndo() { clearTimeout(undoTimer); document.getElementById('undoToast').textContent = ''; }
+function showUndo(name, before, root) {
+  hideUndo();
+  var toast = document.getElementById('undoToast'), text = document.createElement('span'), btn = document.createElement('button');
+  text.textContent = t('undo.done', { name: name });
+  btn.type = 'button'; btn.className = 'secondary-btn'; btn.textContent = t('undo.btn');
+  btn.onclick = function() {
+    completedItems = JSON.parse(before);
+    ticksChanged();
+    hideUndo();
+    if (root.isConnected) root.scrollIntoView({ block: 'nearest' });
+  };
+  toast.append(text, btn);
+  var arm = function() { clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 12000); };
+  toast.onmouseenter = btn.onfocus = function() { clearTimeout(undoTimer); };
+  toast.onmouseleave = btn.onblur = function() { if (toast.firstChild) arm(); };
+  arm();
 }
 
 // === DOM-ANWENDUNG ===
@@ -5039,7 +4831,7 @@ function applyCompletedState() {
     const kBtn = card.querySelector('.kitset-check-btn');
     const kid = card.dataset.kitsetId;
     if (!kid) return;
-    const done = isKitsetCompleted(kid, kitsetFilesOf(card), card.dataset.legacyKitsetId);
+    const done = isKitsetCompleted(kid, kitsetFilesOf(card));
     if (kBtn) { kBtn.classList.toggle('checked', done); kBtn.setAttribute('aria-checked', done ? 'true' : 'false'); }
     card.style.display = hide(done);
   });
@@ -5062,7 +4854,7 @@ function updateStats() {
 
   // v6.13.2: hieß vorher allFiles und verdeckte damit die gleichnamige globale
   // Dateiliste innerhalb dieser Funktion.
-  const allTeams = document.querySelectorAll('.team-group').length;
+  const allTeams = document.querySelectorAll('.team-group:not(.rest-group)').length;
   const renderedFiles = document.querySelectorAll('.file-card').length;
 
   // v6.5.1: tatsächliche Sichtbarkeit prüfen (offsetParent === null, wenn das Element
@@ -5070,7 +4862,7 @@ function updateStats() {
   // v7.0.0: Sichtbarkeit am display:none von applyCompletedState() ablesen statt über
   // offsetParent, das für jede Karte ein Layout erzwang.
   const isVisible = function(el) { return el.style.display !== 'none' && !el.parentElement.closest('[style*="display: none"]'); };
-  const visibleTeams = [].filter.call(document.querySelectorAll('.team-group'), isVisible).length;
+  const visibleTeams = [].filter.call(document.querySelectorAll('.team-group:not(.rest-group)'), isVisible).length;
   const visibleFiles = [].filter.call(document.querySelectorAll('.file-card'), isVisible).length;
 
   const statsDiv = document.getElementById('unified-stats');
@@ -5079,18 +4871,30 @@ function updateStats() {
       vt: visibleTeams, at: allTeams, vf: visibleFiles, af: renderedFiles, kc: kitsetCount, fc: fileCount
     });
   }
+  updateFilterCount();
+}
+
+// v7.1.0: Zahl der Filter, die gerade etwas ausblenden, am Filter-Knopf. Die Auswahl bleibt
+// gespeichert und wirkte sonst bei geschlossenem Feld unbemerkt weiter.
+function updateFilterCount() {
+  var on = [['seasonFilter', document.getElementById('seasonFilter').value], ['kitTypeFilter', document.getElementById('kitTypeFilter').value],
+    ['usageFilterLabel', Object.keys(activeUsageWikis).length], ['catFilterLabel', Object.keys(excludedCats).length]]
+    .filter(function(f) { return f[1]; })
+    .map(function(f) { var el = document.getElementById(f[0]); return (el.labels && el.labels.length ? el.labels[0] : el).textContent.replace(/^\S+\s/, ''); });
+  document.getElementById('filterCount').textContent = on.length ? '(' + on.length + ')' : '';
+  document.getElementById('filterToggle').title = on.length ? t('filter.active', { list: on.join(', ') }) : '';
 }
 
 // === TOGGLE ===
 // === v7.0.0: Haken exportieren / importieren ===
-// Format 1: { app:'Kitly', format:1, exported, completed:{kitsets, files, legacyKitsets},
+// Format 1: { app:'Kitly', format:1, exported, completed:{kitsets, files},
 // excludedCats:[…], usageWikis:[…] }. Der Import führt zusammen und ersetzt nie: vorhandene
 // Haken bleiben, bei gleichem Schlüssel gewinnt der neuere (touched).
 var TRANSFER_FORMAT = 1;
 function buildTransfer() {
   return {
     app: 'Kitly', format: TRANSFER_FORMAT, exported: new Date().toISOString(),
-    completed: { kitsets: completedItems.kitsets, files: completedItems.files, legacyKitsets: completedItems.legacyKitsets },
+    completed: { kitsets: completedItems.kitsets, files: completedItems.files },
     excludedCats: Object.keys(excludedCats), usageWikis: Object.keys(activeUsageWikis)
   };
 }
@@ -5114,7 +4918,6 @@ function mergeTransfer(cur, data, cats, wikis) {
       if (!have) stats[kind === 'kitsets' ? 'sets' : 'files']++;
     });
   });
-  if (isObj(c.legacyKitsets)) Object.keys(c.legacyKitsets).forEach(function(k) { cur.legacyKitsets[k] = true; });
   (Array.isArray(data.excludedCats) ? data.excludedCats : []).forEach(function(x) { if (typeof x === 'string') cats[x] = true; });
   (Array.isArray(data.usageWikis) ? data.usageWikis : []).forEach(function(x) { if (typeof x === 'string') wikis[x] = true; });
   return stats;
@@ -5132,6 +4935,7 @@ function importCompleted(file) {
   file.text().then(function(txt) {
     var stats = mergeTransfer(completedItems, JSON.parse(txt), excludedCats, activeUsageWikis);
     saveStorage();
+    hideUndo();
     saveExcludedCats();
     try { localStorage.setItem('filter_usageWikis', JSON.stringify(Object.keys(activeUsageWikis))); } catch (e) {}
     populateUsageChips();
@@ -5176,7 +4980,11 @@ if ('ResizeObserver' in window) {
 }
 
 function collapseHeader() {
-  if (headerExpanded && window.scrollY > 100) {
+  // v7.1.0: Erst wenn mehr als die eigene Höhe gescrollt ist, sonst zieht das Schrumpfen die
+  // Seite wieder an den Anfang und der Kopf klappt gleich wieder auf. Nicht, solange jemand
+  // per Tastatur im Kopf arbeitet.
+  if (headerExpanded && window.scrollY > header.offsetHeight + 60 && !header.querySelector(':focus-visible')) {
+    toggleFilters(false);
     header.classList.add('collapsed');
     headerExpanded = false;
   }
@@ -5202,7 +5010,7 @@ window.addEventListener('scroll', () => {
 });
 
 header.addEventListener('click', (e) => {
-  if (!headerExpanded) {
+  if (!headerExpanded && !e.target.closest('button, input, select, label, a')) {
     expandHeader();
   }
 });
@@ -5216,13 +5024,12 @@ header.addEventListener('mouseenter', () => {
 
 
 // Filter Toggle Funktion
-function toggleFilters() {
+function toggleFilters(open) {
   const panel = document.getElementById('filterPanel');
-  const icon = document.getElementById('filterIcon');
-  if (panel && icon) {
-    panel.classList.toggle('collapsed');
-    icon.textContent = panel.classList.contains('collapsed') ? '▼' : '▲';
-  }
+  if (open === undefined) open = panel.classList.contains('collapsed');
+  panel.classList.toggle('collapsed', !open);
+  document.getElementById('filterIcon').textContent = open ? '▲' : '▼';
+  document.getElementById('filterToggle').setAttribute('aria-expanded', open);
 }
 
 
@@ -5371,19 +5178,6 @@ function loadFilterValues() {
 // Aktualisiert abhängige Dropdowns (Saison/Trikottyp – Auswahl bleibt erhalten)
 // und rendert die Liste neu. Programmatisches Setzen von select.value löst KEIN
 // 'change'-Event aus -> keine Endlosschleife.
-// v6.13.1: Ein einziger Nachlauf-Timer statt je einem pro Render. Bei schnell
-// aufeinander folgenden Filterwechseln liefen bisher mehrere Durchläufe von
-// applyCompletedState()/updateStats() parallel über das gesamte DOM.
-var postRenderTimer = null;
-function schedulePostRender(delay) {
-  if (postRenderTimer) clearTimeout(postRenderTimer);
-  postRenderTimer = setTimeout(function() {
-    postRenderTimer = null;
-    applyCompletedState();
-    updateStats();
-  }, delay || 200);
-}
-
 function applyFilters() {
   if (!isDataLoaded) return;
   // v6.13.1: Wird ein Basisfilter gelockert, enthält die Liste Dateien, die der
@@ -5394,8 +5188,6 @@ function applyFilters() {
   populateKitTypeFilter();
   populateCategoryFilter();
   renderFiles();
-  // Abhak-Status/Statistik nach dem Neu-Rendern wieder anwenden.
-  schedulePostRender();
 }
 // v6.9.0: Filter auf Standard zurücksetzen (die Anzeige-/Filter-Optionen, NICHT den
 // Datenabruf mit Datum/Limit – die würden ein Neuladen erfordern).
@@ -5417,7 +5209,7 @@ function resetFilters() {
   saveFilterValues();
   populateUsageChips();
   populateCategoryFilter();
-  if (isDataLoaded) applyFilters();
+  if (isDataLoaded) applyFilters(); else updateFilterCount();
 }
 
 // v7.0.0: Datum und Limit melden „change" schon während der Eingabe (Firefox je Feldteil
@@ -5475,17 +5267,6 @@ window.addEventListener('load', function() {
   // v6.6.0: Theme + Sprache anwenden (Theme wurde bereits im <head> vor-gesetzt).
   applyTheme();
   applyLanguage();
-  // v6.12.0: Ergebnis der Schema-Migration melden, sobald die Sprache steht.
-  // Lieber ein sichtbarer Hinweis als eine stille Umstellung der Abhak-Daten.
-  if (storageMigrationStats) {
-    var mnEl = document.getElementById('migrationNotice');
-    if (mnEl) {
-      mnEl.textContent = storageMigrationStats.ok
-        ? t('storage.migrated', storageMigrationStats)
-        : t('storage.migrationFailed');
-      mnEl.hidden = false;
-    }
-  }
 });
 
 
@@ -5501,14 +5282,17 @@ async function fetchUsageForFiles(names) {
   if (!need.length) return out;
   var res = await fetchUsageResolved(need, 0);
   need.forEach(function(n) {
-    var list = res.usage[normTitle(n)] || [];
-    out[n] = list;
-    if (res.done[normTitle(n)]) writeUsageCache(n, list);
+    var list = res.usage[normTitle(n)] || [], complete = res.done[normTitle(n)];
+    // v7.1.0: null = unbekannt. Eine leere Liste ohne „vollständig" sah aus wie „nicht verwendet".
+    out[n] = (complete || list.length) ? list : null;
+    if (complete) writeUsageCache(n, list);
   });
   return out;
 }
 async function fetchGlobalUsage(filename) {
-  return (await fetchUsageForFiles([filename]))[filename];
+  var list = (await fetchUsageForFiles([filename]))[filename];
+  if (!list) throw new Error('Verwendung unvollständig');
+  return list;
 }
 
 // v6.13.2: Fokusverwaltung für die Dialoge. Bisher blieb der Fokus beim Öffnen im
@@ -5691,52 +5475,14 @@ document.addEventListener('click', function(e) {
     return false;
   }
 
-  // Team-Check-Button -> hakt alle Kitsets der Team-Karte ab (v6.12.0: kein
-  // eigener Team-Eintrag mehr, der Zustand ergibt sich aus den Kitsets).
-  var teamBtn = e.target.closest('.team-check-btn');
-  if (teamBtn) {
+  // Abhak-Knöpfe: Datei, Kitset oder Team.
+  var tick = e.target.closest('.check-btn, .kitset-check-btn, .team-check-btn');
+  if (tick) {
     e.preventDefault(); e.stopPropagation();
-    var teamGroup = teamBtn.closest('.team-group');
-    if (!teamGroup) return false;
-    if (isTeamCompleted(teamGroup)) unmarkTeamCompleted(teamGroup); else markTeamCompleted(teamGroup);
-    return false;
-  }
-
-  // Kitset-Check-Button
-  var kBtn = e.target.closest('.kitset-check-btn');
-  if (kBtn) {
-    e.preventDefault(); e.stopPropagation();
-    var kcard = kBtn.closest('.kitset-card');
-    var kid = kcard && kcard.dataset.kitsetId;
-    if (!kid) return false;
-    var kfiles = kitsetFilesOf(kcard);
-    var klegacy = kcard.dataset.legacyKitsetId;
-    if (isKitsetCompleted(kid, kfiles, klegacy)) unmarkKitsetCompleted(kid, klegacy);
-    else markKitsetCompleted(kid, kfiles);
-    return false;
-  }
-
-  // Datei-Check-Button (einzelne Datei)
-  var fBtn = e.target.closest('.check-btn');
-  if (fBtn && !fBtn.classList.contains('team-check-btn') && !fBtn.classList.contains('kitset-check-btn')) {
-    e.preventDefault(); e.stopPropagation();
-    var card = fBtn.closest('.file-card');
-    if (!card) return false;
-    var filename = card.dataset.file;
-    if (!filename) return false;
-    if (isFileCompleted(filename, card.dataset.ts)) {
-      unmarkFileCompleted(filename);
-    } else {
-      markFileCompleted(filename, card.dataset.ts || '');
-    }
-    return false;
+    var root = tick.closest(tick.classList.contains('check-btn') ? '.file-card' : tick.classList.contains('kitset-check-btn') ? '.kitset-card' : '.team-group');
+    if (tick.getAttribute('aria-checked') === 'true') unmarkDone(root); else markDone(root);
   }
 });
-
-// v6.13.2: Der Wrapper um window.renderFiles ist entfallen. Er stammte aus v5.2 und
-// startete bei JEDEM Render einen zusätzlichen, nicht entprellten 100-ms-Timer – genau
-// das, was schedulePostRender() seit v6.13.1 verhindern sollte. Die Aufrufer stoßen den
-// Nachlauf jetzt selbst an (fetchData, applyFilters, applyLanguage, maybeRescanUsage).
 
 // ============================================================
 // v5.3.0 - THUMBNAIL LAZY LOADER via MediaWiki API
@@ -5872,7 +5618,7 @@ async function loadThumbnailBatch(imgs) {
 function showThumbFallback(img) {
   var thumb = img.closest ? img.closest('.file-thumb') : null;
   if (thumb) {
-    thumb.innerHTML = '<span style="color:var(--text-secondary);font-size:11px;' +
+    thumb.innerHTML = '<span style="color:var(--on-pitch);font-size:11px;' +
       'text-align:center;padding:8px;display:block;line-height:1.4">' +
       t('thumb.noPreview') + '</span>';
   }
@@ -5898,10 +5644,7 @@ function checkEmptyState() {
   });
   if (!allCards.length) return;
 
-  // echte Sichtbarkeit (offsetParent === null bei display:none an Element ODER Vorfahr).
-  var visibleCount = allCards.filter(function(el) {
-    return el.offsetParent !== null;
-  }).length;
+  var visibleCount = allCards.filter(function(el) { return el.style.display !== 'none'; }).length;
 
   if (visibleCount === 0 && !showCompletedItems) {
     var msg = document.createElement('div');
@@ -5909,7 +5652,7 @@ function checkEmptyState() {
     msg.innerHTML =
       '<div style="font-size:52px;margin-bottom:16px">✅</div>' +
       '<div style="font-size:18px;font-weight:700;color:var(--text-primary);margin-bottom:8px">' +
-        t('empty.allDone.' + (readControls().viewMode === 'kitsets' ? 'kitsets' : readControls().viewMode === 'single' ? 'single' : 'teams'), { n: allCards.length }) +
+        t('empty.allDone.' + (readControls().viewMode === 'kitsets' ? 'kitsets' : readControls().viewMode === 'single' ? 'single' : 'teams'), { n: allCards.filter(function(el) { return !el.classList.contains('rest-group'); }).length }) +
       '</div>' +
       '<div style="font-size:14px;margin-bottom:20px">' +
         t('empty.hint') +
@@ -5934,32 +5677,34 @@ function checkEmptyState() {
 	<button class="cl-close" onclick="closeChangelogModal()" aria-label="Close">&#x2715;</button>
 	<h2>&#x26BD; Changelog &mdash; Kitly</h2>
 	<div class="cl-version">
-	  <h3>v7.0.1 &mdash; 2026-12-20</h3>
+	  <h3>v7.1.1 &mdash; 2026-12-21</h3>
 	  <ul>
-		<li><strong>Accessibility: every field in the filter panel has a name.</strong> Data source, date, limit, season, kit type, view and thumb width are now linked to their labels, so screen readers announce them and clicking a label focuses its field. The &quot;Hide if already used in&quot; buttons form a labelled group.</li>
-		<li><strong>The limit is capped at 10000 in the code</strong>, not only in the field. Since v7.0.0 queries PetScan directly, a typed 100000 reached PetScan and all five Commons title searches unchecked; the old proxy used to cap it. A value out of range is corrected in the field.</li>
-		<li>Fix: <strong>a new retrieval stops the running usage scan.</strong> The old scan used to keep querying the previous list, wrote into the new one and was followed by a second full scan.</li>
-		<li>Fix: <strong>the category list reports files without category data</strong> when a request failed, instead of claiming it is complete. The next retrieval tries those files again.</li>
-		<li>Accessibility: a field or button reached with Tab no longer ends up under the sticky header; the page keeps a gap the height of the header.</li>
-		<li>The &quot;No preview&quot; note and the version badge in the collapsed header are at least 11 px.</li>
-		<li>Fix: in the usage dialog, a late answer for a previously opened file can no longer replace the list of the current one.</li>
-		<li>Internal: file names are normalised once per retrieval (spaces instead of underscores), so caches and lookups use one key instead of three spellings. Ticks saved by older versions, including kit sets ticked with the PetScan source, are still recognised; kit colours for underscore names are detected once more. Removed leftovers: guards for functions that always exist, a URL conversion that did nothing, dead fallbacks, two pass-through functions, a duplicated escape helper, kit-type order and header style. New self-test <code>test-names.js</code>.</li>
+		<li><strong>The takeover of old ticks is gone.</strong> Ticks saved by v6.11.1 or older (<code>kitStorage_v5</code>) are no longer converted. Everything saved since v6.12.0 is unaffected. Anyone still on such an old version opens v7.1.0 once before updating; the old data itself is not deleted.</li>
+		<li>The export file no longer contains the empty <code>legacyKitsets</code> field, and an import ignores it. The format number stays 1, so older exports can still be read.</li>
+		<li>Internal: exported tick files (<code>kitly-haken-*.json</code>) are excluded from the repository via <code>.gitignore</code>.</li>
 	  </ul>
 	</div>
 	<div class="cl-version">
-	  <h3>v7.0.0 &mdash; 2026-12-20 &mdash; &bdquo;Eigenregie&ldquo;</h3>
+	  <h3>v7.1.0 &mdash; 2026-12-21 &mdash; &bdquo;Videobeweis&ldquo;</h3>
 	  <ul>
-		<li><strong>No more proxy of our own.</strong> PetScan now sends CORS headers itself, so Kitly queries <code>petscan.toolforge.org</code> directly and the Toolforge proxy <code>kitproxy</code> is no longer needed. As a side effect the namespace parameter <code>ns[6]=1</code> from v6.14.0 now actually reaches PetScan; the proxy used to rebuild the query and dropped it.</li>
-		<li><strong>Export and import of your ticks.</strong> Two new buttons next to &quot;Show completed&quot; save the ticked kit sets and files, the unticked categories and the &quot;hide if used in&quot; countries as a JSON file and read such a file back. Importing merges: existing ticks stay, new ones are added, and where both sides know the same entry the newer one wins. Nothing is ever replaced wholesale. The file carries a format number so later versions can still read it.</li>
-		<li><strong>The date means your local day.</strong> &quot;Date (after)&quot; now starts at 00:00 local time instead of 00:00 UTC, and the default &quot;yesterday&quot; as well as the &quot;since last visit&quot; day come from the local calendar.</li>
-		<li><strong>Commons search: every title search gets the full limit.</strong> With a small limit the first search (kit bodies) used to consume the whole budget, so shorts, socks and sleeves were not searched at all. Each of the five searches now runs up to the limit, and the result is trimmed to the newest files across all of them. The limit warning says &quot;at least as many&quot; accordingly.</li>
-		<li>Fix: <strong>Cancel no longer changes the list.</strong> Cancelling while PetScan results were being checked left the unchecked PetScan rows in place, and they appeared with the next redraw.</li>
-		<li>Fix: <strong>a retrieval started while one is running is no longer dropped.</strong> It cancels the running one and starts afresh, so the list always matches the fields. Date and limit wait 0.9 seconds after the last change before fetching, because Firefox reports every edited part of the date.</li>
-		<li>Fix: <strong>categories of all files are complete.</strong> The category limit applies per request, not per file, the same trap as the usage budget in v6.13.1. Kitly follows the continuation now, and a block that failed is no longer cached as &quot;no categories&quot;, so the category filter works for those files on the next run.</li>
-		<li>The inline &quot;Used in:&quot; line asks for all parts of a kit set in one request instead of one request per file.</li>
-		<li>Accessibility: the football in the title no longer spins; the background drift, the title shimmer and the hint in the collapsed header stop when the system asks for reduced motion. Input fields show a clearly visible focus ring. The &quot;Show completed&quot; button in the empty state has a solid background (5.9:1 instead of down to 2.7:1 in dark mode). The usage buttons carry a label.</li>
-		<li>The collapsed header opens again when you scroll back to the top. Enabling notifications shows its note in the status line instead of a dialog box.</li>
-		<li>Internal: one retry loop for every API call (thumbnails, categories and the German links had their own without <code>Retry-After</code>); the card markup lives in one place and the tick buttons are part of it instead of being added by an observer on the whole page; the statistics line no longer forces a layout per card; the in-tool changelog shows the last two versions; new self-tests <code>test-parser.js</code> and <code>test-transfer.js</code>.</li>
+		<li><strong>An incomplete retrieval says so.</strong> If a title search, the category pass, an upload-date check or PetScan fails, a warning above the list names it. It used to be overwritten at once by &quot;n teams found&quot;. If everything fails, Kitly reports the error and keeps the previous list. The &quot;since last visit&quot; day only moves on after a complete retrieval.</li>
+		<li><strong>More patience when Commons throttles.</strong> The browser cannot read the 429 answer (no CORS header), so Kitly now waits up to 57 seconds in total instead of 12. Once a server has not answered, further requests in the same minute get one short retry, and offline there is no waiting at all.</li>
+		<li><strong>A new file version reopens a ticked team or kit set</strong>, not only the single file.</li>
+		<li><strong>Ticks work the same everywhere.</strong> Ticking a kit set also ticks its files, a kit set is done once all its files are, and unticking a file reopens its kit set.</li>
+		<li><strong>Undo after ticking.</strong> A small bar at the bottom offers to take back the last tick for 12 seconds; it waits while the pointer or focus is on it.</li>
+		<li><strong>Ticks are never lost silently.</strong> If the browser storage is full, the usage and colour caches make room first; if that is not enough, a warning asks you to export. The old limit of 100000 entries, which would have dropped the oldest ticks, is gone.</li>
+		<li><strong>Numbered variants are no longer mixed.</strong> <code>g1</code>, <code>g2</code> and <code>g3</code> stay in one kit set, but each gets its own figure and its own infobox block with a comment naming it. Parts without a number are shared only if there is no unnumbered shirt.</li>
+		<li><strong>&quot;Not used yet&quot; only when that is known.</strong> A failed or incomplete usage request now reads &quot;Usage could not be loaded&quot;; the country filter names files without usage data and offers to try again.</li>
+		<li><strong>File name parser.</strong> New: two-digit seasons with a plain-text type (<code>26-27 HOME</code>), ordinals (<code>26-27 3rd</code>), a competition after the season (<code>2026-27 ACLE 2nd</code>), rugby part codes (<code>GreenWarriors2026la2</code>). Names without a season stay whole (<code>hullfch</code> used to become team &quot;H&quot;, type &quot;ULLFCH&quot;). Fix: tags such as <code>recopa</code> and <code>wc la</code> are recognised again; since v7.0.1 they arrived with spaces and no longer matched. Existing ticks stay valid.</li>
+		<li><strong>Nothing disappears from the list.</strong> Manufacturer templates and files that are not kit parts appear in a &quot;No team&quot; group at the end; a kit set names short socks it leaves out in favour of long ones.</li>
+		<li><strong>Compact header.</strong> While scrolling, the header shrinks to one line with Refresh, Filters and More, and the filter panel closes. An open panel takes at most half the window.</li>
+		<li><strong>The Filters button shows how many filters are hiding something</strong>, e.g. &quot;Filters (2)&quot;; the tooltip names them.</li>
+		<li>The notification counts files that are still open, and waits for the category and usage filters if they are active.</li>
+		<li>Fix: completed cards no longer flash up on every filter change and no longer trigger requests.</li>
+		<li>Fix: cancelling after changing the date really leaves the list unchanged; &quot;Hide file updates&quot; uses the date of the loaded retrieval.</li>
+		<li>Accessibility: a closed filter panel can no longer be reached with Tab. All text has at least 4.5:1 contrast in both themes and is at least 11 px. The header buttons wrap on narrow windows.</li>
+		<li>The endless animations of background, title and header hint and the lifting cards are gone; only what can be clicked shows the hand cursor. The checkbox labels in the filter panel use normal letters again.</li>
+		<li>Internal: the parser states the kit-type rule once instead of six times; ticking has one code path for file, kit set and team; new self-test <code>test-ticks.js</code>.</li>
 	  </ul>
 	</div>
 	<div class="cl-more"><a href="https://github.com/V-Toll/Kitly/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-de="Vollständiger Changelog auf GitHub →" data-en="Full changelog on GitHub →">Full changelog on GitHub →</a></div>

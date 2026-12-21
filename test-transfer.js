@@ -11,8 +11,7 @@ const merge = (cur, data) => { const cats = {}, wikis = {}; const s = ctx.mergeT
 
 const cur = {
   kitsets: { 'A_2627_h': { touched: '2026-12-01T10:00:00Z', files: ['x'] } },
-  files: { 'old.png': { touched: '2026-12-10T10:00:00Z', ts: '20261210000000' } },
-  legacyKitsets: {}
+  files: { 'old.png': { touched: '2026-12-10T10:00:00Z', ts: '20261210000000' } }
 };
 const r = merge(cur, {
   app: 'Kitly', format: 1,
@@ -32,7 +31,7 @@ assert.strictEqual(cur.kitsets['B_2627_a'].touched, '2026-12-02T10:00:00Z');
 assert.strictEqual(cur.files['old.png'].ts, '20261210000000');
 assert.strictEqual(cur.files['new.png'].ts, '20261203000000');
 assert.ok(!('bad.png' in cur.files));
-assert.strictEqual(cur.legacyKitsets.L, true);
+assert.ok(!('legacyKitsets' in cur), 'Altfeld aus früheren Exporten wird ignoriert');   // v7.1.1
 assert.deepStrictEqual(Object.keys(r.cats), ['AFL Sydney football kit templates']);
 assert.deepStrictEqual(Object.keys(r.wikis), ['de.wikipedia.org']);
 
